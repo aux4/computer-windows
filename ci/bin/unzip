@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Newer Git Bash images omit unzip. Both aux4 installers use this one
+# invocation. Windows ships bsdtar, which also extracts ZIP archives.
+set -euo pipefail
+if [[ $# != 4 || $1 != -o || $3 != -d ]]; then
+  echo 'Expected unzip -o <archive> -d <directory>' >&2
+  exit 2
+fi
+mkdir -p "$4"
+exec /c/Windows/System32/tar.exe -xf "$(cygpath -w "$2")" -C "$(cygpath -w "$4")"

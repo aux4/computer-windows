@@ -71,6 +71,10 @@ jobs:
           name: dist
           path: package/dist
 
+      - name: Provide unzip for the installers if missing
+        shell: bash
+        run: command -v unzip || cygpath -w "$PWD/ci/bin" >> "$GITHUB_PATH"
+
       - name: Install aux4
         shell: bash
         run: curl -fsSL "https://${INSTALL_PREFIX}aux4.sh" | sh && cygpath -w "$HOME/.aux4.config/packages/aux4/aux4" >> "$GITHUB_PATH"
@@ -123,6 +127,10 @@ jobs:
         with:
           name: dist
           path: package/dist
+
+      - name: Provide unzip for the installers if missing
+        shell: bash
+        run: command -v unzip || cygpath -w "$PWD/ci/bin" >> "$GITHUB_PATH"
 
       - name: Install aux4
         shell: bash
