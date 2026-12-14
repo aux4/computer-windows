@@ -7,11 +7,11 @@
 Types, selects, sets, copies, pastes, moves and resizes in Notepad in the background, then answers its unsaved-changes dialog (CI only: it discards the text).
 
 ```beforeAll
-aux4 computer win open notepad --wait 15s > /dev/null; sleep 1
+aux4 computer win app open notepad --wait 15s > /dev/null; sleep 1
 ```
 
 ```afterAll
-aux4 computer win quit notepad --force true > /dev/null 2>&1; true
+aux4 computer win app quit notepad --force true > /dev/null 2>&1; true
 ```
 
 ## editing
@@ -23,7 +23,7 @@ aux4 computer win quit notepad --force true > /dev/null 2>&1; true
 ### should type in the background
 
 ```execute
-aux4 computer win type "Hello from aux4" --app notepad | jq -c '{mode, typed}'
+aux4 computer win keyboard type "Hello from aux4" --app notepad | jq -c '{mode, typed}'
 ```
 
 ```expect
@@ -43,7 +43,7 @@ true
 ### should select text in the background
 
 ```execute
-aux4 computer win select --app notepad --text aux4 | jq -c '{mode, selected, range}'
+aux4 computer win element select --app notepad --text aux4 | jq -c '{mode, selected, range}'
 ```
 
 ```expect
@@ -83,7 +83,7 @@ background
 ### should set the text field's value
 
 ```execute
-REF=$(aux4 computer win state --app notepad | jq -r '[.elements[] | select(.role == "Edit" or .role == "Document")][0].ref'); aux4 computer win set --app notepad --element "$REF" --value "Set by aux4/computer-windows CI" | jq -c '{mode, after}'
+REF=$(aux4 computer win state --format json --app notepad | jq -r '[.elements[] | select(.role == "Edit" or .role == "Document")][0].ref'); aux4 computer win element set --app notepad --element "$REF" --value "Set by aux4/computer-windows CI" | jq -c '{mode, after}'
 ```
 
 ```expect
@@ -93,7 +93,7 @@ REF=$(aux4 computer win state --app notepad | jq -r '[.elements[] | select(.role
 ### should select all with ctrl+a in the background
 
 ```execute
-aux4 computer win shortcut ctrl+a --app notepad | jq -r .mode
+aux4 computer win keyboard shortcut ctrl+a --app notepad | jq -r .mode
 ```
 
 ```expect
@@ -103,7 +103,7 @@ background
 ### should list the menu bar
 
 ```execute
-aux4 computer win menu --app notepad 2>/dev/null | jq -r '[.menus[].title] | length > 0' || echo "no menu bar"
+aux4 computer win menu list --app notepad 2>/dev/null | jq -r '[.menus[].title] | length > 0' || echo "no menu bar"
 ```
 
 ```expect:partial
@@ -169,7 +169,7 @@ aux4 computer win window restore --app notepad | jq -c '{minimized: .after.minim
 ### should hide and unhide
 
 ```execute
-aux4 computer win hide notepad | jq -c '{hidden, changed}'; aux4 computer win unhide notepad | jq -c '{hidden, changed}'
+aux4 computer win app hide notepad | jq -c '{hidden, changed}'; aux4 computer win app unhide notepad | jq -c '{hidden, changed}'
 ```
 
 ```expect
@@ -196,7 +196,7 @@ aux4 computer win window close --app notepad | tee close.json | jq -r 'if .dialo
 ### should list Don't Save
 
 ```execute
-jq -e '.dialog == null' close.json > /dev/null && echo yes || aux4 computer win dialog --app notepad | jq -r '[.dialog.buttons[].title] | index("Don'"'"'t Save") != null | if . then "yes" else "no" end'
+jq -e '.dialog == null' close.json > /dev/null && echo yes || aux4 computer win dialog read --app notepad | jq -r '[.dialog.buttons[].title] | index("Don'"'"'t Save") != null | if . then "yes" else "no" end'
 ```
 
 ```expect
@@ -206,7 +206,7 @@ yes
 ### should press Don't Save in the background
 
 ```execute
-jq -e '.dialog == null' close.json > /dev/null && echo '{"closed":true}' || aux4 computer win dialog --app notepad --press "Don't Save" | jq -c '{closed}'; rm -f close.json
+jq -e '.dialog == null' close.json > /dev/null && echo '{"closed":true}' || aux4 computer win dialog click --app notepad --button "Don't Save" | jq -c '{closed}'; rm -f close.json
 ```
 
 ```expect

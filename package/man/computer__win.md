@@ -11,9 +11,9 @@ aux4 computer win <command> [flags]
 #### Example
 
 ```bash
-aux4 computer win info
+aux4 computer win provider info
 ```
 
 ```json
-{"provider":"win","contract":1,"platform":"windows/amd64","version":"0.1.1","capabilities":{"background":true,"ocr":true,"annotate":true}}
+{"provider":"win","contract":2,"platform":"windows/amd64","version":"2.0.0","capabilities":{"background":true,"ocr":true,"annotate":true}}
 ```

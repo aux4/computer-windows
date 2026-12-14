@@ -5,11 +5,11 @@
 ```
 
 ```beforeAll
-aux4 computer win open notepad --wait 15s > /dev/null
+aux4 computer win app open notepad --wait 15s > /dev/null
 ```
 
 ```afterAll
-aux4 computer win quit notepad --force true > /dev/null 2>&1; rm -rf state; true
+aux4 computer win app quit notepad --force true > /dev/null 2>&1; rm -rf state; true
 ```
 
 ## stopping a real app
@@ -31,7 +31,7 @@ AUX4_COMPUTER_STATE_DIR=$PWD/state aux4 computer win stop | jq -c '{stopped}'
 ### should refuse to type into Notepad
 
 ```execute
-AUX4_COMPUTER_STATE_DIR=$PWD/state aux4 computer win type nope --app notepad 2>&1 | jq -c '{stopped}'
+AUX4_COMPUTER_STATE_DIR=$PWD/state aux4 computer win keyboard type nope --app notepad 2>&1 | jq -c '{stopped}'
 ```
 
 ```expect
@@ -41,7 +41,7 @@ AUX4_COMPUTER_STATE_DIR=$PWD/state aux4 computer win type nope --app notepad 2>&
 ### should leave Notepad untouched
 
 ```execute
-aux4 computer win find nope --app notepad | jq '.matches | length'
+aux4 computer win element find nope --app notepad | jq '.matches | length'
 ```
 
 ```expect
@@ -51,7 +51,7 @@ aux4 computer win find nope --app notepad | jq '.matches | length'
 ### should resume and type again
 
 ```execute
-AUX4_COMPUTER_STATE_DIR=$PWD/state aux4 computer win resume > /dev/null; AUX4_COMPUTER_STATE_DIR=$PWD/state aux4 computer win type yes --app notepad | jq -r .mode
+AUX4_COMPUTER_STATE_DIR=$PWD/state aux4 computer win resume > /dev/null; AUX4_COMPUTER_STATE_DIR=$PWD/state aux4 computer win keyboard type yes --app notepad | jq -r .mode
 ```
 
 ```expect
@@ -65,5 +65,5 @@ AUX4_COMPUTER_STATE_DIR=$PWD/state aux4 computer win log | jq -c '[.entries[] | 
 ```
 
 ```expect
-[{"command":"stop","result":"ok"},{"command":"type","result":"error"},{"command":"resume","result":"ok"},{"command":"type","result":"ok"}]
+[{"command":"stop","result":"ok"},{"command":"keyboard type","result":"error"},{"command":"resume","result":"ok"},{"command":"keyboard type","result":"ok"}]
 ```

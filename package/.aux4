@@ -1,7 +1,7 @@
 {
   "scope": "aux4",
   "name": "computer-windows",
-  "version": "0.1.11",
+  "version": "2.0.0",
   "description": "Computer-use for AI agents on Windows (aux4/computer provider 'win'): UI Automation tree, background clicks and typing, screenshots of covered windows, OCR, menus, dialogs, clipboard and window control",
   "license": "Apache-2.0",
   "tags": [
@@ -48,142 +48,135 @@
       "name": "computer:win",
       "commands": [
         {
-          "name": "info",
+          "name": "app",
           "execute": [
-            "\"${packageDir}/aux4-computer-windows\" info \"${packageDir}\""
+            "profile:computer:win:app"
           ],
           "help": {
-            "text": "Describe this provider for aux4/computer: name (win), contract version, platform, version, capabilities and permissions"
+            "text": "List and control applications"
           }
         },
         {
-          "name": "notes",
+          "name": "window",
           "execute": [
-            "\"${packageDir}/aux4-computer-windows\" notes \"${packageDir}\""
+            "profile:computer:win:window"
           ],
           "help": {
-            "text": "Print the Windows specifics for agents (markdown): what runs in the background, UIPI/elevation, coordinates, gotchas"
+            "text": "List and manage windows"
           }
         },
         {
-          "name": "permissions",
+          "name": "mouse",
           "execute": [
-            "\"${packageDir}/aux4-computer-windows\" permissions"
+            "profile:computer:win:mouse"
           ],
           "help": {
-            "text": "Report what this process can reach: interactive desktop, elevation (UIPI) and uiAccess"
+            "text": "Click, move, drag, scroll or read the pointer position"
           }
         },
         {
-          "name": "screenshot",
+          "name": "keyboard",
           "execute": [
-            "\"${packageDir}/aux4-computer-windows\" screenshot values(output, display, app, maxWidth, annotate, roles, limit)"
+            "profile:computer:win:keyboard"
           ],
           "help": {
-            "text": "Capture a screenshot (PNG) of a display or a specific app's window",
+            "text": "Type text or press keys and shortcuts"
+          }
+        },
+        {
+          "name": "clipboard",
+          "execute": [
+            "profile:computer:win:clipboard"
+          ],
+          "help": {
+            "text": "Read, copy and paste clipboard text"
+          }
+        },
+        {
+          "name": "screen",
+          "execute": [
+            "profile:computer:win:screen"
+          ],
+          "help": {
+            "text": "List displays, capture images and recognize text"
+          }
+        },
+        {
+          "name": "element",
+          "execute": [
+            "profile:computer:win:element"
+          ],
+          "help": {
+            "text": "Inspect and interact with accessibility elements"
+          }
+        },
+        {
+          "name": "menu",
+          "execute": [
+            "profile:computer:win:menu"
+          ],
+          "help": {
+            "text": "List menus or choose an item by path"
+          }
+        },
+        {
+          "name": "dialog",
+          "execute": [
+            "profile:computer:win:dialog"
+          ],
+          "help": {
+            "text": "Inspect a dialog or press a button"
+          }
+        },
+        {
+          "name": "process",
+          "execute": [
+            "profile:computer:win:process"
+          ],
+          "help": {
+            "text": "Inspect and control local processes by PID"
+          }
+        },
+        {
+          "name": "provider",
+          "execute": [
+            "profile:computer:win:provider"
+          ],
+          "help": {
+            "text": "Inspect platform support and run conformance tests"
+          }
+        },
+        {
+          "name": "state",
+          "execute": [
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" state values(app, depth, limit) || (if(format!=json) && aux4 computer state --provider win --app=value(app) --depth=value(depth) --limit=value(limit) --format=value(format))"
+          ],
+          "help": {
+            "text": "One-call snapshot: foreground app, the app's windows, focused element, open dialog and a compact tree of its actionable/text elements",
             "variables": [
               {
-                "name": "output",
-                "text": "File path to save the PNG to (defaults to a temp file)",
-                "default": ""
-              },
-              {
-                "name": "display",
-                "text": "Display index to capture (from 'computer win screen')",
-                "default": "0"
-              },
-              {
                 "name": "app",
-                "text": "Capture this app's main window (even when covered by other windows) instead of a display",
+                "text": "App to describe: exe name, window title or pid (default: the foreground app)",
                 "default": ""
               },
               {
-                "name": "maxWidth",
-                "text": "Resize down if wider than this (image pixels), preserving aspect ratio",
-                "default": "1568"
-              },
-              {
-                "name": "annotate",
-                "text": "Draw a numbered box on each element (set-of-marks) and return the marks: number, ref, role, label, frame, center, windowCenter",
-                "default": "false",
-                "options": [
-                  "false",
-                  "true"
-                ]
-              },
-              {
-                "name": "roles",
-                "text": "With --annotate: actionable (default: buttons, links, fields, checkboxes, menu items, combo boxes, tabs, list items) or all (also text, images, headers)",
-                "default": "actionable",
-                "options": [
-                  "actionable",
-                  "all"
-                ]
+                "name": "depth",
+                "text": "Levels of actionable/text elements to include (layout groups don't count; 0 = none)",
+                "default": "3"
               },
               {
                 "name": "limit",
-                "text": "With --annotate: most marks to draw (the rest are reported as truncated)",
-                "default": "150"
-              }
-            ]
-          }
-        },
-        {
-          "name": "ocr",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" ocr values(app, image, text, level, languages, mode, scale, timeout)"
-          ],
-          "help": {
-            "text": "Recognize text (Windows.Media.Ocr) on the screen, an app's window or a PNG, with positions in click coordinates",
-            "variables": [
-              {
-                "name": "app",
-                "text": "Read this app's main window (even when covered by other windows); positions are also given relative to it as windowCenter, the space 'click --app' uses",
-                "default": ""
+                "text": "Maximum number of elements in the compact tree",
+                "default": "120"
               },
               {
-                "name": "image",
-                "text": "Recognize an existing PNG instead of capturing the screen",
-                "default": ""
-              },
-              {
-                "name": "text",
-                "text": "Only return lines containing this text (case-insensitive); each line also gets a 'match' with the position of just that text",
-                "default": ""
-              },
-              {
-                "name": "level",
-                "text": "accurate (default) or fast; Windows OCR has a single level, both run it",
-                "default": "accurate",
+                "name": "format",
+                "text": "Agents should omit --format for compact controls and actions (interactive). Use json for native geometry.",
+                "default": "interactive",
                 "options": [
-                  "accurate",
-                  "fast"
+                  "interactive",
+                  "json"
                 ]
-              },
-              {
-                "name": "languages",
-                "text": "Comma-separated OCR languages in priority order, e.g. en-US,pt-BR (default: the user's profile languages; each needs its Windows OCR language feature)",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): capture in the background, restoring a minimized window without activating it; background: error if the window is minimized; foreground: same as auto",
-                "default": "auto",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              },
-              {
-                "name": "scale",
-                "text": "With --image: image pixels per logical pixel (the 'scale' from 'screenshot'), so positions come out in logical pixels",
-                "default": "1"
-              },
-              {
-                "name": "timeout",
-                "text": "Give up with a JSON error after this long, e.g. 30s, 2m (default 60s)",
-                "default": "60s"
               }
             ]
           }
@@ -245,6 +238,1114 @@
           }
         },
         {
+          "name": "stop",
+          "execute": [
+            "\"${packageDir}/aux4-computer-windows\" stop"
+          ],
+          "help": {
+            "text": "Turn on the shared stop switch: every command that sends input or changes state refuses until 'resume'"
+          }
+        },
+        {
+          "name": "resume",
+          "execute": [
+            "\"${packageDir}/aux4-computer-windows\" resume"
+          ],
+          "help": {
+            "text": "Turn off the stop switch so input and state commands work again"
+          }
+        },
+        {
+          "name": "log",
+          "execute": [
+            "\"${packageDir}/aux4-computer-windows\" log values(limit)"
+          ],
+          "help": {
+            "text": "Show the most recent entries of the shared action log (every input/state command is recorded)",
+            "variables": [
+              {
+                "name": "limit",
+                "text": "Number of recent entries to show",
+                "default": "20"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:win:app",
+      "commands": [
+        {
+          "name": "list",
+          "execute": [
+            "\"${packageDir}/aux4-computer-windows\" apps"
+          ],
+          "help": {
+            "text": "List running applications"
+          }
+        },
+        {
+          "name": "open",
+          "execute": [
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" open values(app, mode, file, url, wait, hidden) || (if(format!=json) && aux4 computer app open --provider win --app=value(app) --mode=value(mode) --file=value(file) --url=value(url) --wait=value(wait) --hidden=value(hidden) --format=value(format))"
+          ],
+          "help": {
+            "text": "Open an app, a file or a URL without activating it (by default); optionally wait for its window",
+            "variables": [
+              {
+                "name": "app",
+                "text": "Application exe name, window title or pid (com.apple.TextEdit); optional with --file/--url (their default app is used)",
+                "default": "",
+                "arg": true
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): open without activating, put the foreground window back if the app activates itself; background: same, error if it can't be put back; foreground: open and activate the app",
+                "default": "auto",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "file",
+                "text": "File to open (in --app, or its default app)",
+                "default": ""
+              },
+              {
+                "name": "url",
+                "text": "URL to open (in --app, or the default handler), e.g. https://aux4.io",
+                "default": ""
+              },
+              {
+                "name": "wait",
+                "text": "Wait up to this long for the app's window (the file's window with --file) and return its frame, e.g. 10s",
+                "default": ""
+              },
+              {
+                "name": "hidden",
+                "text": "Launch the app minimized, without activating it",
+                "default": "false",
+                "options": [
+                  "false",
+                  "true"
+                ]
+              },
+              {
+                "name": "format",
+                "text": "Return JSON directly or use interactive to include updated controls",
+                "default": "json",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "focus",
+          "execute": [
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" focus values(app) || (if(format!=json) && aux4 computer app focus --provider win --app=value(app) --format=value(format))"
+          ],
+          "help": {
+            "text": "Bring a running application to the foreground (always foreground)",
+            "variables": [
+              {
+                "name": "app",
+                "text": "Application: exe name, window title or pid",
+                "arg": true
+              },
+              {
+                "name": "format",
+                "text": "Return JSON directly or use interactive to include updated controls",
+                "default": "json",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "hide",
+          "execute": [
+            "\"${packageDir}/aux4-computer-windows\" hide values(app)"
+          ],
+          "help": {
+            "text": "Hide an app: minimize all its windows without activating anything (Windows has no app hide)",
+            "variables": [
+              {
+                "name": "app",
+                "text": "Application exe name, window title or pid",
+                "arg": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "unhide",
+          "execute": [
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" unhide values(app) || (if(format!=json) && aux4 computer app unhide --provider win --app=value(app) --format=value(format))"
+          ],
+          "help": {
+            "text": "Show a hidden (minimized) app's windows again without bringing it to the front",
+            "variables": [
+              {
+                "name": "app",
+                "text": "Application exe name, window title or pid",
+                "arg": true
+              },
+              {
+                "name": "format",
+                "text": "Return JSON directly or use interactive to include updated controls",
+                "default": "json",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "quit",
+          "execute": [
+            "\"${packageDir}/aux4-computer-windows\" quit values(app, force, timeout)"
+          ],
+          "help": {
+            "text": "Quit an app by closing its windows (reports a 'save changes?' dialog instead of quitting); --force true kills it",
+            "variables": [
+              {
+                "name": "app",
+                "text": "Application exe name, window title or pid",
+                "arg": true
+              },
+              {
+                "name": "force",
+                "text": "Force-quit with TerminateProcess (unsaved changes are lost)",
+                "default": "false",
+                "options": [
+                  "false",
+                  "true"
+                ]
+              },
+              {
+                "name": "timeout",
+                "text": "How long to wait for the app to exit, e.g. 5s",
+                "default": "5s"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:win:window",
+      "commands": [
+        {
+          "name": "list",
+          "execute": [
+            "\"${packageDir}/aux4-computer-windows\" window list values(app)"
+          ],
+          "help": {
+            "text": "List all visible windows, or the windows of one app including minimized windows",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App name or platform identifier. Omit for all visible windows",
+                "default": "",
+                "arg": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "move",
+          "execute": [
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" window move values(app, title, index, mode) values(x, y) || (if(format!=json) && aux4 computer window move --provider win --app=value(app) --title=value(title) --index=value(index) --x=value(x) --y=value(y) --mode=value(mode) --format=value(format))"
+          ],
+          "help": {
+            "text": "Move a window so its top-left corner is at --x/--y (logical pixels); returns the frame before and after",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App whose window to use: exe name, window title or pid (default: the foreground app)",
+                "default": ""
+              },
+              {
+                "name": "title",
+                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
+                "default": ""
+              },
+              {
+                "name": "index",
+                "text": "Window index from 'window list' (instead of --title)",
+                "default": ""
+              },
+              {
+                "name": "x",
+                "text": "Screen x of the window's top-left corner, logical pixels (negative: --x=-100)",
+                "default": ""
+              },
+              {
+                "name": "y",
+                "text": "Screen y of the window's top-left corner",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first",
+                "default": "auto",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "format",
+                "text": "Return JSON directly or use interactive to include updated controls",
+                "default": "json",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "resize",
+          "execute": [
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" window resize values(app, title, index, mode) values(width, height) || (if(format!=json) && aux4 computer window resize --provider win --app=value(app) --title=value(title) --index=value(index) --width=value(width) --height=value(height) --mode=value(mode) --format=value(format))"
+          ],
+          "help": {
+            "text": "Resize a window to --width/--height (logical pixels; give one to keep the other); returns the frame before and after",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App whose window to use: exe name, window title or pid (default: the foreground app)",
+                "default": ""
+              },
+              {
+                "name": "title",
+                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
+                "default": ""
+              },
+              {
+                "name": "index",
+                "text": "Window index from 'window list' (instead of --title)",
+                "default": ""
+              },
+              {
+                "name": "width",
+                "text": "New width in logical pixels (default: keep)",
+                "default": ""
+              },
+              {
+                "name": "height",
+                "text": "New height in logical pixels (default: keep)",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first",
+                "default": "auto",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "format",
+                "text": "Return JSON directly or use interactive to include updated controls",
+                "default": "json",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "minimize",
+          "execute": [
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" window minimize values(app, title, index, mode) || (if(format!=json) && aux4 computer window minimize --provider win --app=value(app) --title=value(title) --index=value(index) --mode=value(mode) --format=value(format))"
+          ],
+          "help": {
+            "text": "Minimize a window to the taskbar (without activating anything)",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App whose window to use: exe name, window title or pid (default: the foreground app)",
+                "default": ""
+              },
+              {
+                "name": "title",
+                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
+                "default": ""
+              },
+              {
+                "name": "index",
+                "text": "Window index from 'window list' (instead of --title)",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first",
+                "default": "auto",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "format",
+                "text": "Return JSON directly or use interactive to include updated controls",
+                "default": "json",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "restore",
+          "execute": [
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" window restore values(app, title, index, mode) || (if(format!=json) && aux4 computer window restore --provider win --app=value(app) --title=value(title) --index=value(index) --mode=value(mode) --format=value(format))"
+          ],
+          "help": {
+            "text": "Restore a minimized window (without activating it)",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App whose window to use: exe name, window title or pid (default: the foreground app)",
+                "default": ""
+              },
+              {
+                "name": "title",
+                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
+                "default": ""
+              },
+              {
+                "name": "index",
+                "text": "Window index from 'window list' (instead of --title)",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first",
+                "default": "auto",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "format",
+                "text": "Return JSON directly or use interactive to include updated controls",
+                "default": "json",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "close",
+          "execute": [
+            "\"${packageDir}/aux4-computer-windows\" window close values(app, title, index, mode)"
+          ],
+          "help": {
+            "text": "Close a window (WM_CLOSE); reports the 'save changes?' dialog if the app asks",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App whose window to use: exe name, window title or pid (default: the foreground app)",
+                "default": ""
+              },
+              {
+                "name": "title",
+                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
+                "default": ""
+              },
+              {
+                "name": "index",
+                "text": "Window index from 'window list' (instead of --title)",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first",
+                "default": "auto",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "fullscreen",
+          "execute": [
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" window fullscreen values(app, title, index, mode) values(enabled) || (if(format!=json) && aux4 computer window fullscreen --provider win --app=value(app) --title=value(title) --index=value(index) --enabled=value(enabled) --mode=value(mode) --format=value(format))"
+          ],
+          "help": {
+            "text": "Maximize (enabled true) or restore (false) a window; Windows has no per-app full screen",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App whose window to use: exe name, window title or pid (default: the foreground app)",
+                "default": ""
+              },
+              {
+                "name": "title",
+                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
+                "default": ""
+              },
+              {
+                "name": "index",
+                "text": "Window index from 'window list' (instead of --title)",
+                "default": ""
+              },
+              {
+                "name": "enabled",
+                "text": "true to maximize, false to restore",
+                "default": "true",
+                "arg": true,
+                "options": [
+                  "true",
+                  "false"
+                ]
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first",
+                "default": "auto",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "format",
+                "text": "Return JSON directly or use interactive to include updated controls",
+                "default": "json",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "raise",
+          "execute": [
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" window raise values(app, title, index, mode) || (if(format!=json) && aux4 computer window raise --provider win --app=value(app) --title=value(title) --index=value(index) --mode=value(mode) --format=value(format))"
+          ],
+          "help": {
+            "text": "Raise a window and bring its app to the front (always foreground)",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App whose window to use: exe name, window title or pid (default: the foreground app)",
+                "default": ""
+              },
+              {
+                "name": "title",
+                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
+                "default": ""
+              },
+              {
+                "name": "index",
+                "text": "Window index from 'window list' (instead of --title)",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default) or foreground; background is refused (raising is foreground by nature)",
+                "default": "auto",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "format",
+                "text": "Return JSON directly or use interactive to include updated controls",
+                "default": "json",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:win:mouse",
+      "commands": [
+        {
+          "name": "click",
+          "execute": [
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" click values(x, y, button, count) \"\" values(app, mode) || (if(format!=json) && aux4 computer mouse click --provider win --x=value(x) --y=value(y) --button=value(button) --count=value(count) --app=value(app) --mode=value(mode) --format=value(format))"
+          ],
+          "help": {
+            "text": "Click at screen coordinates or coordinates relative to an app window",
+            "variables": [
+              {
+                "name": "x",
+                "text": "X coordinate: relative to the app's window with --app (same as 'screen capture --app'), screen logical pixels without",
+                "default": ""
+              },
+              {
+                "name": "y",
+                "text": "Y coordinate: relative to the app's window with --app (same as 'screen capture --app'), screen logical pixels without",
+                "default": ""
+              },
+              {
+                "name": "button",
+                "text": "left or right",
+                "default": "left"
+              },
+              {
+                "name": "count",
+                "text": "Click count (2 for double-click)",
+                "default": "1"
+              },
+              {
+                "name": "app",
+                "text": "Target app; x/y become relative to its window (default: the foreground app, screen logical pixels)",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input",
+                "default": "auto",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "format",
+                "text": "Return JSON directly or use interactive to include updated controls",
+                "default": "json",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "move",
+          "execute": [
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" move values(x, y) || (if(format!=json) && aux4 computer mouse move --provider win --x=value(x) --y=value(y) --format=value(format))"
+          ],
+          "help": {
+            "text": "Move the mouse cursor to screen coordinates (always real input)",
+            "variables": [
+              {
+                "name": "x",
+                "text": "X coordinate in screen logical pixels",
+                "default": ""
+              },
+              {
+                "name": "y",
+                "text": "Y coordinate in screen logical pixels",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Return JSON directly or use interactive to include updated controls",
+                "default": "json",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "drag",
+          "execute": [
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" drag values(x, y, toX, toY) || (if(format!=json) && aux4 computer mouse drag --provider win --x=value(x) --y=value(y) --toX=value(toX) --toY=value(toY) --format=value(format))"
+          ],
+          "help": {
+            "text": "Drag the mouse from one point to another (always real input)",
+            "variables": [
+              {
+                "name": "x",
+                "text": "Start X coordinate",
+                "default": ""
+              },
+              {
+                "name": "y",
+                "text": "Start Y coordinate",
+                "default": ""
+              },
+              {
+                "name": "toX",
+                "text": "End X coordinate",
+                "default": ""
+              },
+              {
+                "name": "toY",
+                "text": "End Y coordinate",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Return JSON directly or use interactive to include updated controls",
+                "default": "json",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "scroll",
+          "execute": [
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" scroll values(x, y, dx, dy, app, mode, direction) || (if(format!=json) && aux4 computer mouse scroll --provider win --x=value(x) --y=value(y) --dx=value(dx) --dy=value(dy) --app=value(app) --mode=value(mode) --direction=value(direction) --format=value(format))"
+          ],
+          "help": {
+            "text": "Scroll down under the mouse by default, or target an app or coordinates",
+            "variables": [
+              {
+                "name": "x",
+                "text": "X coordinate to scroll at: relative to the app's window with --app, screen logical pixels without",
+                "default": ""
+              },
+              {
+                "name": "y",
+                "text": "Y coordinate to scroll at: relative to the app's window with --app, screen logical pixels without",
+                "default": ""
+              },
+              {
+                "name": "dx",
+                "text": "Horizontal scroll delta in pixels",
+                "default": "0"
+              },
+              {
+                "name": "dy",
+                "text": "Vertical delta in pixels. With --direction, use the absolute distance",
+                "default": "0"
+              },
+              {
+                "name": "app",
+                "text": "Target an app instead of the current pointer location",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input",
+                "default": "auto",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "format",
+                "text": "Return JSON directly or use interactive to include updated controls",
+                "default": "json",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              },
+              {
+                "name": "direction",
+                "text": "Scroll up or down by the magnitude of --dy (default 200 pixels)",
+                "default": "",
+                "arg": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "cursor",
+          "execute": [
+            "\"${packageDir}/aux4-computer-windows\" cursor"
+          ],
+          "help": {
+            "text": "Get the current mouse cursor position"
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:win:keyboard",
+      "commands": [
+        {
+          "name": "type",
+          "execute": [
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" type values(text, delay, app, mode) || (if(format!=json) && aux4 computer keyboard type --provider win --text=value(text) --delay=value(delay) --app=value(app) --mode=value(mode) --format=value(format))"
+          ],
+          "help": {
+            "text": "Type unicode-safe text into the focused text field of an app; in the background by default",
+            "variables": [
+              {
+                "name": "text",
+                "text": "Text to type",
+                "arg": true
+              },
+              {
+                "name": "delay",
+                "text": "Milliseconds to wait before typing (e.g. for a panel to appear)",
+                "default": "0"
+              },
+              {
+                "name": "app",
+                "text": "App to type into (default: the foreground app)",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input",
+                "default": "auto",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "format",
+                "text": "Return JSON directly or use interactive to include updated controls",
+                "default": "json",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "shortcut",
+          "execute": [
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" shortcut values(keys, delay, app, mode) || (if(format!=json) && aux4 computer keyboard shortcut --provider win --keys=value(keys) --delay=value(delay) --app=value(app) --mode=value(mode) --format=value(format))"
+          ],
+          "help": {
+            "text": "Press a keyboard shortcut, e.g. ctrl+shift+s",
+            "variables": [
+              {
+                "name": "keys",
+                "text": "Key combo, e.g. 'ctrl+c', 'ctrl+shift+s', 'alt+f4', 'enter', 'escape' (cmd is read as ctrl)",
+                "arg": true
+              },
+              {
+                "name": "delay",
+                "text": "Milliseconds to wait before pressing",
+                "default": "0"
+              },
+              {
+                "name": "app",
+                "text": "Send the shortcut to this app (background when possible: its menu item, or the text field's own command); without it the shortcut is real input to the foreground window",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input",
+                "default": "auto",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "format",
+                "text": "Return JSON directly or use interactive to include updated controls",
+                "default": "json",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:win:clipboard",
+      "commands": [
+        {
+          "name": "copy",
+          "execute": [
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" clipboard-copy values(text, app, mode) || (if(format!=json) && aux4 computer clipboard copy --provider win --text=value(text) --app=value(app) --mode=value(mode) --format=value(format))"
+          ],
+          "help": {
+            "text": "Copy to the clipboard: with --text, write it directly; without, copy the app's current selection (background by default) and return it",
+            "variables": [
+              {
+                "name": "text",
+                "text": "Text to put on the clipboard; omit to copy the current selection (ctrl+c)",
+                "default": ""
+              },
+              {
+                "name": "app",
+                "text": "App whose selection to copy (default: the foreground app)",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input",
+                "default": "auto",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "format",
+                "text": "Return JSON directly or use interactive to include updated controls",
+                "default": "json",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "paste",
+          "execute": [
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" clipboard-paste values(text, app, mode) || (if(format!=json) && aux4 computer clipboard paste --provider win --text=value(text) --app=value(app) --mode=value(mode) --format=value(format))"
+          ],
+          "help": {
+            "text": "Paste the clipboard into the focused element of an app (background by default); with --text, write it to the clipboard first",
+            "variables": [
+              {
+                "name": "text",
+                "text": "Text to put on the clipboard before pasting; omit to paste the current clipboard contents",
+                "default": ""
+              },
+              {
+                "name": "app",
+                "text": "App to paste into (default: the foreground app)",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input",
+                "default": "auto",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "format",
+                "text": "Return JSON directly or use interactive to include updated controls",
+                "default": "json",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "read",
+          "execute": [
+            "\"${packageDir}/aux4-computer-windows\" clipboard-read"
+          ],
+          "help": {
+            "text": "Read the current clipboard text (no side effects)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:win:screen",
+      "commands": [
+        {
+          "name": "list",
+          "execute": [
+            "\"${packageDir}/aux4-computer-windows\" screen"
+          ],
+          "help": {
+            "text": "List displays with bounds (logical pixels) and scale factor"
+          }
+        },
+        {
+          "name": "capture",
+          "execute": [
+            "\"${packageDir}/aux4-computer-windows\" screenshot values(output, display, app, maxWidth, annotate, roles, limit, region, clipboard)"
+          ],
+          "help": {
+            "text": "Capture a display, selected region or app window to a PNG file or the clipboard",
+            "variables": [
+              {
+                "name": "output",
+                "text": "File path to save the PNG to (defaults to a temp file)",
+                "default": ""
+              },
+              {
+                "name": "display",
+                "text": "Display index to capture (from 'computer win screen list')",
+                "default": "0"
+              },
+              {
+                "name": "app",
+                "text": "Capture this app's main window (even when covered by other windows) instead of a display",
+                "default": ""
+              },
+              {
+                "name": "maxWidth",
+                "text": "Resize down if wider than this (image pixels), preserving aspect ratio",
+                "default": "1568"
+              },
+              {
+                "name": "annotate",
+                "text": "Draw a numbered box on each element (set-of-marks) and return the marks: number, ref, role, label, frame, center, windowCenter",
+                "default": "false",
+                "options": [
+                  "false",
+                  "true"
+                ]
+              },
+              {
+                "name": "roles",
+                "text": "With --annotate: actionable (default: buttons, links, fields, checkboxes, menu items, combo boxes, tabs, list items) or all (also text, images, headers)",
+                "default": "actionable",
+                "options": [
+                  "actionable",
+                  "all"
+                ]
+              },
+              {
+                "name": "limit",
+                "text": "With --annotate: most marks to draw (the rest are reported as truncated)",
+                "default": "150"
+              },
+              {
+                "name": "region",
+                "text": "Display-relative x,y,width,height in points or select to drag a rectangle",
+                "default": ""
+              },
+              {
+                "name": "clipboard",
+                "text": "Copy the image to the clipboard. Add --output to also save a PNG",
+                "default": "false",
+                "options": [
+                  "false",
+                  "true"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "ocr",
+          "execute": [
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" ocr values(app, image, text, level, languages, mode, scale, timeout) || (if(format!=json) && aux4 computer screen ocr --provider win --app=value(app) --image=value(image) --text=value(text) --level=value(level) --languages=value(languages) --mode=value(mode) --scale=value(scale) --timeout=value(timeout) --format=value(format))"
+          ],
+          "help": {
+            "text": "Recognize text (Windows.Media.Ocr) on the screen, an app's window or a PNG, with positions in click coordinates",
+            "variables": [
+              {
+                "name": "app",
+                "text": "Read this app's main window (even when covered by other windows); positions are also given relative to it as windowCenter, the space 'mouse click --app' uses",
+                "default": ""
+              },
+              {
+                "name": "image",
+                "text": "Recognize an existing PNG instead of capturing the screen",
+                "default": ""
+              },
+              {
+                "name": "text",
+                "text": "Only return lines containing this text (case-insensitive); each line also gets a 'match' with the position of just that text",
+                "default": ""
+              },
+              {
+                "name": "level",
+                "text": "accurate (default) or fast; Windows OCR has a single level, both run it",
+                "default": "accurate",
+                "options": [
+                  "accurate",
+                  "fast"
+                ]
+              },
+              {
+                "name": "languages",
+                "text": "Comma-separated OCR languages in priority order, e.g. en-US,pt-BR (default: the user's profile languages; each needs its Windows OCR language feature)",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): capture in the background, restoring a minimized window without activating it; background: error if the window is minimized; foreground: same as auto",
+                "default": "auto",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "scale",
+                "text": "With --image: image pixels per logical pixel (the 'scale' from 'screenshot'), so positions come out in logical pixels",
+                "default": "1"
+              },
+              {
+                "name": "timeout",
+                "text": "Give up with a JSON error after this long, e.g. 30s, 2m (default 60s)",
+                "default": "60s"
+              },
+              {
+                "name": "format",
+                "text": "Agents should omit --format for compact text with positions (interactive). Plain text (text) is best for reading alone. Use json for raw geometry.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json",
+                  "text"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:win:element",
+      "commands": [
+        {
           "name": "read",
           "execute": [
             "\"${packageDir}/aux4-computer-windows\" read values(app, depth)"
@@ -293,466 +1394,9 @@
           }
         },
         {
-          "name": "click",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" click values(x, y, button, count, element, app, mode)"
-          ],
-          "help": {
-            "text": "Click at coordinates or press an element; in the background (UI Automation) by default",
-            "variables": [
-              {
-                "name": "x",
-                "text": "X coordinate: relative to the app's window with --app (same as 'screenshot --app'), screen logical pixels without",
-                "default": ""
-              },
-              {
-                "name": "y",
-                "text": "Y coordinate: relative to the app's window with --app (same as 'screenshot --app'), screen logical pixels without",
-                "default": ""
-              },
-              {
-                "name": "button",
-                "text": "left or right",
-                "default": "left"
-              },
-              {
-                "name": "count",
-                "text": "Click count (2 for double-click)",
-                "default": "1"
-              },
-              {
-                "name": "element",
-                "text": "Element ref from 'read'/'find'/'state' to press instead of x/y",
-                "default": ""
-              },
-              {
-                "name": "app",
-                "text": "Target app; x/y become relative to its window (default: the foreground app, screen logical pixels)",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input",
-                "default": "auto",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "move",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" move values(x, y)"
-          ],
-          "help": {
-            "text": "Move the mouse cursor to screen coordinates (always real input)",
-            "variables": [
-              {
-                "name": "x",
-                "text": "X coordinate in screen logical pixels",
-                "default": ""
-              },
-              {
-                "name": "y",
-                "text": "Y coordinate in screen logical pixels",
-                "default": ""
-              }
-            ]
-          }
-        },
-        {
-          "name": "drag",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" drag values(x, y, toX, toY)"
-          ],
-          "help": {
-            "text": "Drag the mouse from one point to another (always real input)",
-            "variables": [
-              {
-                "name": "x",
-                "text": "Start X coordinate",
-                "default": ""
-              },
-              {
-                "name": "y",
-                "text": "Start Y coordinate",
-                "default": ""
-              },
-              {
-                "name": "toX",
-                "text": "End X coordinate",
-                "default": ""
-              },
-              {
-                "name": "toY",
-                "text": "End Y coordinate",
-                "default": ""
-              }
-            ]
-          }
-        },
-        {
-          "name": "type",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" type values(text, delay, app, mode)"
-          ],
-          "help": {
-            "text": "Type unicode-safe text into the focused text field of an app; in the background by default",
-            "variables": [
-              {
-                "name": "text",
-                "text": "Text to type",
-                "arg": true
-              },
-              {
-                "name": "delay",
-                "text": "Milliseconds to wait before typing (e.g. for a panel to appear)",
-                "default": "0"
-              },
-              {
-                "name": "app",
-                "text": "App to type into (default: the foreground app)",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input",
-                "default": "auto",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "shortcut",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" shortcut values(keys, delay, app, mode)"
-          ],
-          "help": {
-            "text": "Press a keyboard shortcut, e.g. ctrl+shift+s",
-            "variables": [
-              {
-                "name": "keys",
-                "text": "Key combo, e.g. 'ctrl+c', 'ctrl+shift+s', 'alt+f4', 'enter', 'escape' (cmd is read as ctrl)",
-                "arg": true
-              },
-              {
-                "name": "delay",
-                "text": "Milliseconds to wait before pressing",
-                "default": "0"
-              },
-              {
-                "name": "app",
-                "text": "Send the shortcut to this app (background when possible: its menu item, or the text field's own command); without it the shortcut is real input to the foreground window",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input",
-                "default": "auto",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "scroll",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" scroll values(x, y, dx, dy, app, mode)"
-          ],
-          "help": {
-            "text": "Scroll at a position in an app; in the background (UI Automation scroll pattern) by default",
-            "variables": [
-              {
-                "name": "x",
-                "text": "X coordinate to scroll at: relative to the app's window with --app, screen logical pixels without",
-                "default": ""
-              },
-              {
-                "name": "y",
-                "text": "Y coordinate to scroll at: relative to the app's window with --app, screen logical pixels without",
-                "default": ""
-              },
-              {
-                "name": "dx",
-                "text": "Horizontal scroll delta in pixels",
-                "default": "0"
-              },
-              {
-                "name": "dy",
-                "text": "Vertical scroll delta in pixels",
-                "default": "0"
-              },
-              {
-                "name": "app",
-                "text": "App to scroll (default: the foreground app)",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input",
-                "default": "auto",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "cursor",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" cursor"
-          ],
-          "help": {
-            "text": "Get the current mouse cursor position"
-          }
-        },
-        {
-          "name": "screen",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" screen"
-          ],
-          "help": {
-            "text": "List displays with bounds (logical pixels) and scale factor"
-          }
-        },
-        {
-          "name": "apps",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" apps"
-          ],
-          "help": {
-            "text": "List running applications"
-          }
-        },
-        {
-          "name": "windows",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" windows"
-          ],
-          "help": {
-            "text": "List on-screen windows"
-          }
-        },
-        {
-          "name": "window",
-          "execute": [
-            "profile:computer:win:window"
-          ],
-          "help": {
-            "text": "List, move, resize, minimize, restore, close, maximize or raise an app's windows (in the background, except raise)"
-          }
-        },
-        {
-          "name": "quit",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" quit values(app, force, timeout)"
-          ],
-          "help": {
-            "text": "Quit an app by closing its windows (reports a 'save changes?' dialog instead of quitting); --force true kills it",
-            "variables": [
-              {
-                "name": "app",
-                "text": "Application exe name, window title or pid",
-                "arg": true
-              },
-              {
-                "name": "force",
-                "text": "Force-quit with TerminateProcess (unsaved changes are lost)",
-                "default": "false",
-                "options": [
-                  "false",
-                  "true"
-                ]
-              },
-              {
-                "name": "timeout",
-                "text": "How long to wait for the app to exit, e.g. 5s",
-                "default": "5s"
-              }
-            ]
-          }
-        },
-        {
-          "name": "hide",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" hide values(app)"
-          ],
-          "help": {
-            "text": "Hide an app: minimize all its windows without activating anything (Windows has no app hide)",
-            "variables": [
-              {
-                "name": "app",
-                "text": "Application exe name, window title or pid",
-                "arg": true
-              }
-            ]
-          }
-        },
-        {
-          "name": "unhide",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" unhide values(app)"
-          ],
-          "help": {
-            "text": "Show a hidden (minimized) app's windows again without bringing it to the front",
-            "variables": [
-              {
-                "name": "app",
-                "text": "Application exe name, window title or pid",
-                "arg": true
-              }
-            ]
-          }
-        },
-        {
-          "name": "open",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" open values(app, mode, file, url, wait, hidden)"
-          ],
-          "help": {
-            "text": "Open an app, a file or a URL without activating it (by default); optionally wait for its window",
-            "variables": [
-              {
-                "name": "app",
-                "text": "Application exe name, window title or pid (com.apple.TextEdit); optional with --file/--url (their default app is used)",
-                "default": "",
-                "arg": true
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): open without activating, put the foreground window back if the app activates itself; background: same, error if it can't be put back; foreground: open and activate the app",
-                "default": "auto",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              },
-              {
-                "name": "file",
-                "text": "File to open (in --app, or its default app)",
-                "default": ""
-              },
-              {
-                "name": "url",
-                "text": "URL to open (in --app, or the default handler), e.g. https://aux4.io",
-                "default": ""
-              },
-              {
-                "name": "wait",
-                "text": "Wait up to this long for the app's window (the file's window with --file) and return its frame, e.g. 10s",
-                "default": ""
-              },
-              {
-                "name": "hidden",
-                "text": "Launch the app minimized, without activating it",
-                "default": "false",
-                "options": [
-                  "false",
-                  "true"
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "focus",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" focus values(app)"
-          ],
-          "help": {
-            "text": "Bring a running application to the foreground (always foreground)",
-            "variables": [
-              {
-                "name": "app",
-                "text": "Application: exe name, window title or pid",
-                "arg": true
-              }
-            ]
-          }
-        },
-        {
-          "name": "state",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" state values(app, depth, limit)"
-          ],
-          "help": {
-            "text": "One-call snapshot: foreground app, the app's windows, focused element, open dialog and a compact tree of its actionable/text elements",
-            "variables": [
-              {
-                "name": "app",
-                "text": "App to describe: exe name, window title or pid (default: the foreground app)",
-                "default": ""
-              },
-              {
-                "name": "depth",
-                "text": "Levels of actionable/text elements to include (layout groups don't count; 0 = none)",
-                "default": "3"
-              },
-              {
-                "name": "limit",
-                "text": "Maximum number of elements in the compact tree",
-                "default": "120"
-              }
-            ]
-          }
-        },
-        {
-          "name": "menu",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" menu values(app, path, depth, mode)"
-          ],
-          "help": {
-            "text": "List an app's menu bar, or press a menu item by path (e.g. 'File > New'); in the background by default",
-            "variables": [
-              {
-                "name": "app",
-                "text": "App whose menu bar to use: exe name, window title or pid (default: the foreground app)",
-                "default": ""
-              },
-              {
-                "name": "path",
-                "text": "Menu item to press, titles separated by '>' (case-insensitive, '&' mnemonics and trailing '...' optional); omit to list the menu bar",
-                "default": ""
-              },
-              {
-                "name": "depth",
-                "text": "Menu levels to list: 1 = menu titles, 2 = their items (default), 3+ = submenus",
-                "default": "2"
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input",
-                "default": "auto",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              }
-            ]
-          }
-        },
-        {
           "name": "select",
           "execute": [
-            "\"${packageDir}/aux4-computer-windows\" select values(app, all, text, occurrence, start, length, element, mode)"
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" select values(app, all, text, occurrence, start, length, element, mode) || (if(format!=json) && aux4 computer element select --provider win --app=value(app) --all=value(all) --text=value(text) --occurrence=value(occurrence) --start=value(start) --length=value(length) --element=value(element) --mode=value(mode) --format=value(format))"
           ],
           "help": {
             "text": "Select text in the focused (or given) text element; in the background",
@@ -805,6 +1449,15 @@
                   "background",
                   "foreground"
                 ]
+              },
+              {
+                "name": "format",
+                "text": "Return JSON directly or use interactive to include updated controls",
+                "default": "json",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
               }
             ]
           }
@@ -812,7 +1465,7 @@
         {
           "name": "set",
           "execute": [
-            "\"${packageDir}/aux4-computer-windows\" set values(app, element, value, checked, option, mode)"
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" set values(app, element, value, checked, option, mode) || (if(format!=json) && aux4 computer element set --provider win --app=value(app) --element=value(element) --value=value(value) --checked=value(checked) --option=value(option) --mode=value(mode) --format=value(format))"
           ],
           "help": {
             "text": "Set an element: a text field or slider value, a checkbox state or a combo box / list option; in the background",
@@ -851,17 +1504,167 @@
                   "background",
                   "foreground"
                 ]
+              },
+              {
+                "name": "format",
+                "text": "Return JSON directly or use interactive to include updated controls",
+                "default": "json",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
               }
             ]
           }
         },
         {
-          "name": "dialog",
+          "name": "click",
           "execute": [
-            "\"${packageDir}/aux4-computer-windows\" dialog values(app, press, mode)"
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" click \"\" \"\" values(button, count, element, app, mode) || (if(format!=json) && aux4 computer element click --provider win --button=value(button) --count=value(count) --element=value(element) --app=value(app) --mode=value(mode) --format=value(format))"
           ],
           "help": {
-            "text": "Detect an open message box, dialog or save/open panel (kind, title, text, buttons, fields); --press a button by title",
+            "text": "Press an element using its current accessibility reference",
+            "variables": [
+              {
+                "name": "button",
+                "text": "left or right",
+                "default": "left"
+              },
+              {
+                "name": "count",
+                "text": "Click count (2 for double-click)",
+                "default": "1"
+              },
+              {
+                "name": "element",
+                "text": "Current element reference from state, element read or element find",
+                "default": ""
+              },
+              {
+                "name": "app",
+                "text": "Target app, defaulting to the frontmost app",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input",
+                "default": "auto",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "format",
+                "text": "Return JSON directly or use interactive to include updated controls",
+                "default": "json",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:win:menu",
+      "commands": [
+        {
+          "name": "list",
+          "execute": [
+            "\"${packageDir}/aux4-computer-windows\" menu values(app) \"\" values(depth) auto"
+          ],
+          "help": {
+            "text": "List the menu bar and its items",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App whose menu bar to use: exe name, window title or pid (default: the foreground app)",
+                "default": ""
+              },
+              {
+                "name": "depth",
+                "text": "Menu levels to list: 1 = menu titles, 2 = their items (default), 3+ = submenus",
+                "default": "2"
+              }
+            ]
+          }
+        },
+        {
+          "name": "click",
+          "execute": [
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" menu values(app, path, depth, mode) || (if(format!=json) && aux4 computer menu click --provider win --app=value(app) --path=value(path) --depth=value(depth) --mode=value(mode) --format=value(format))"
+          ],
+          "help": {
+            "text": "Choose a menu item by path",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App whose menu bar to use: exe name, window title or pid (default: the foreground app)",
+                "default": ""
+              },
+              {
+                "name": "path",
+                "text": "Menu item path, for example File > Save"
+              },
+              {
+                "name": "depth",
+                "text": "Menu levels to list: 1 = menu titles, 2 = their items (default), 3+ = submenus",
+                "default": "2"
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input",
+                "default": "auto",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "format",
+                "text": "Return JSON directly or use interactive to include updated controls",
+                "default": "json",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:win:dialog",
+      "commands": [
+        {
+          "name": "read",
+          "execute": [
+            "\"${packageDir}/aux4-computer-windows\" dialog values(app) \"\" auto"
+          ],
+          "help": {
+            "text": "Read the current dialog, buttons and fields",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App to check: exe name, window title or pid (default: the foreground app, then system alerts)",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "click",
+          "execute": [
+            "if(format==json) && \"${packageDir}/aux4-computer-windows\" dialog values(app, button, mode) || (if(format!=json) && aux4 computer dialog click --provider win --app=value(app) --button=value(button) --mode=value(mode) --format=value(format))"
+          ],
+          "help": {
+            "text": "Press a dialog button by title",
             "variables": [
               {
                 "name": "app",
@@ -869,9 +1672,8 @@
                 "default": ""
               },
               {
-                "name": "press",
-                "text": "Button to press, by title (case-insensitive, '&' mnemonics ignored, e.g. \"Don't Save\")",
-                "default": ""
+                "name": "button",
+                "text": "Button title"
               },
               {
                 "name": "mode",
@@ -882,431 +1684,229 @@
                   "background",
                   "foreground"
                 ]
+              },
+              {
+                "name": "format",
+                "text": "Return JSON directly or use interactive to include updated controls",
+                "default": "json",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
               }
             ]
           }
-        },
+        }
+      ]
+    },
+    {
+      "name": "computer:win:process",
+      "commands": [
         {
-          "name": "log",
+          "name": "list",
           "execute": [
-            "\"${packageDir}/aux4-computer-windows\" log values(limit)"
+            "aux4 computer process list --provider win"
           ],
           "help": {
-            "text": "Show the most recent entries of the shared action log (every input/state command is recorded)",
+            "text": "List processes on this computer",
+            "variables": []
+          }
+        },
+        {
+          "name": "info",
+          "execute": [
+            "aux4 computer process info --provider win --pid=value(pid)"
+          ],
+          "help": {
+            "text": "Show one process by PID",
             "variables": [
               {
-                "name": "limit",
-                "text": "Number of recent entries to show",
-                "default": "20"
+                "name": "pid",
+                "text": "Explicit positive process ID",
+                "default": ""
               }
             ]
           }
         },
         {
-          "name": "stop",
+          "name": "find",
           "execute": [
-            "\"${packageDir}/aux4-computer-windows\" stop"
+            "aux4 computer process find --provider win --name=value(name)"
           ],
           "help": {
-            "text": "Turn on the shared stop switch: every command that sends input or changes state refuses until 'resume'"
+            "text": "Find processes by case-insensitive name substring",
+            "variables": [
+              {
+                "name": "name",
+                "text": "Part of a process name",
+                "arg": true,
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "start",
+          "execute": [
+            "aux4 computer process start --provider win --command=value(command) --args=value(args)"
+          ],
+          "help": {
+            "text": "Start an executable with an optional JSON array of arguments",
+            "variables": [
+              {
+                "name": "command",
+                "text": "Executable name or path, run without a shell",
+                "arg": true,
+                "default": ""
+              },
+              {
+                "name": "args",
+                "text": "JSON array of strings",
+                "default": "[]"
+              }
+            ]
+          }
+        },
+        {
+          "name": "suspend",
+          "execute": [
+            "aux4 computer process suspend --provider win --pid=value(pid)"
+          ],
+          "help": {
+            "text": "Pause a running process",
+            "variables": [
+              {
+                "name": "pid",
+                "text": "Explicit positive process ID",
+                "default": ""
+              }
+            ]
           }
         },
         {
           "name": "resume",
           "execute": [
-            "\"${packageDir}/aux4-computer-windows\" resume"
+            "aux4 computer process resume --provider win --pid=value(pid)"
           ],
           "help": {
-            "text": "Turn off the stop switch so input and state commands work again"
+            "text": "Continue a suspended process",
+            "variables": [
+              {
+                "name": "pid",
+                "text": "Explicit positive process ID",
+                "default": ""
+              }
+            ]
           }
         },
         {
-          "name": "clipboard",
+          "name": "terminate",
           "execute": [
-            "profile:computer:win:clipboard"
+            "aux4 computer process terminate --provider win --pid=value(pid)"
           ],
           "help": {
-            "text": "Clipboard commands (text): copy, paste, read"
+            "text": "Request a graceful shutdown",
+            "variables": [
+              {
+                "name": "pid",
+                "text": "Explicit positive process ID",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "kill",
+          "execute": [
+            "aux4 computer process kill --provider win --pid=value(pid)"
+          ],
+          "help": {
+            "text": "Force a process to exit",
+            "variables": [
+              {
+                "name": "pid",
+                "text": "Explicit positive process ID",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "wait",
+          "execute": [
+            "aux4 computer process wait --provider win --pid=value(pid) --timeout=value(timeout)"
+          ],
+          "help": {
+            "text": "Wait for a process to exit",
+            "variables": [
+              {
+                "name": "pid",
+                "text": "Explicit positive process ID",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Maximum wait, for example 500ms or 30s",
+                "default": "30s"
+              }
+            ]
           }
         }
       ]
     },
     {
-      "name": "computer:win:window",
+      "name": "computer:win:provider",
       "commands": [
         {
           "name": "list",
           "execute": [
-            "\"${packageDir}/aux4-computer-windows\" window list values(app)"
+            "aux4 computer provider list --provider win"
           ],
           "help": {
-            "text": "List an app's windows (index, ref, id, title, frame, minimized, maximized, dialog, focused)",
-            "variables": [
-              {
-                "name": "app",
-                "text": "App whose windows to list: exe name, window title or pid (default: the foreground app)",
-                "default": "",
-                "arg": true
-              }
-            ]
+            "text": "List installed providers and their capabilities"
           }
         },
         {
-          "name": "move",
+          "name": "info",
           "execute": [
-            "\"${packageDir}/aux4-computer-windows\" window move values(app, title, index, mode) values(x, y)"
+            "\"${packageDir}/aux4-computer-windows\" info \"${packageDir}\""
           ],
           "help": {
-            "text": "Move a window so its top-left corner is at --x/--y (logical pixels); returns the frame before and after",
-            "variables": [
-              {
-                "name": "app",
-                "text": "App whose window to use: exe name, window title or pid (default: the foreground app)",
-                "default": ""
-              },
-              {
-                "name": "title",
-                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
-                "default": ""
-              },
-              {
-                "name": "index",
-                "text": "Window index from 'window list' (instead of --title)",
-                "default": ""
-              },
-              {
-                "name": "x",
-                "text": "Screen x of the window's top-left corner, logical pixels (negative: --x=-100)",
-                "default": ""
-              },
-              {
-                "name": "y",
-                "text": "Screen y of the window's top-left corner",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first",
-                "default": "auto",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              }
-            ]
+            "text": "Describe this provider for aux4/computer: name (win), contract version, platform, version, capabilities and permissions"
           }
         },
         {
-          "name": "resize",
+          "name": "notes",
           "execute": [
-            "\"${packageDir}/aux4-computer-windows\" window resize values(app, title, index, mode) values(width, height)"
+            "\"${packageDir}/aux4-computer-windows\" notes \"${packageDir}\""
           ],
           "help": {
-            "text": "Resize a window to --width/--height (logical pixels; give one to keep the other); returns the frame before and after",
-            "variables": [
-              {
-                "name": "app",
-                "text": "App whose window to use: exe name, window title or pid (default: the foreground app)",
-                "default": ""
-              },
-              {
-                "name": "title",
-                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
-                "default": ""
-              },
-              {
-                "name": "index",
-                "text": "Window index from 'window list' (instead of --title)",
-                "default": ""
-              },
-              {
-                "name": "width",
-                "text": "New width in logical pixels (default: keep)",
-                "default": ""
-              },
-              {
-                "name": "height",
-                "text": "New height in logical pixels (default: keep)",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first",
-                "default": "auto",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              }
-            ]
+            "text": "Print the Windows specifics for agents (markdown): what runs in the background, UIPI/elevation, coordinates, gotchas"
           }
         },
         {
-          "name": "minimize",
+          "name": "permissions",
           "execute": [
-            "\"${packageDir}/aux4-computer-windows\" window minimize values(app, title, index, mode)"
+            "\"${packageDir}/aux4-computer-windows\" permissions"
           ],
           "help": {
-            "text": "Minimize a window to the taskbar (without activating anything)",
-            "variables": [
-              {
-                "name": "app",
-                "text": "App whose window to use: exe name, window title or pid (default: the foreground app)",
-                "default": ""
-              },
-              {
-                "name": "title",
-                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
-                "default": ""
-              },
-              {
-                "name": "index",
-                "text": "Window index from 'window list' (instead of --title)",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first",
-                "default": "auto",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              }
-            ]
+            "text": "Report what this process can reach: interactive desktop, elevation (UIPI) and uiAccess"
           }
         },
         {
-          "name": "restore",
+          "name": "conformance",
           "execute": [
-            "\"${packageDir}/aux4-computer-windows\" window restore values(app, title, index, mode)"
+            "aux4 computer provider conformance --provider win --dir=value(dir)"
           ],
           "help": {
-            "text": "Restore a minimized window (without activating it)",
+            "text": "Run provider conformance tests",
             "variables": [
               {
-                "name": "app",
-                "text": "App whose window to use: exe name, window title or pid (default: the foreground app)",
-                "default": ""
-              },
-              {
-                "name": "title",
-                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
-                "default": ""
-              },
-              {
-                "name": "index",
-                "text": "Window index from 'window list' (instead of --title)",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first",
-                "default": "auto",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
+                "name": "dir",
+                "text": "Test working directory",
+                "default": "."
               }
             ]
-          }
-        },
-        {
-          "name": "close",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" window close values(app, title, index, mode)"
-          ],
-          "help": {
-            "text": "Close a window (WM_CLOSE); reports the 'save changes?' dialog if the app asks",
-            "variables": [
-              {
-                "name": "app",
-                "text": "App whose window to use: exe name, window title or pid (default: the foreground app)",
-                "default": ""
-              },
-              {
-                "name": "title",
-                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
-                "default": ""
-              },
-              {
-                "name": "index",
-                "text": "Window index from 'window list' (instead of --title)",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first",
-                "default": "auto",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "fullscreen",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" window fullscreen values(app, title, index, mode) values(enabled)"
-          ],
-          "help": {
-            "text": "Maximize (enabled true) or restore (false) a window; Windows has no per-app full screen",
-            "variables": [
-              {
-                "name": "app",
-                "text": "App whose window to use: exe name, window title or pid (default: the foreground app)",
-                "default": ""
-              },
-              {
-                "name": "title",
-                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
-                "default": ""
-              },
-              {
-                "name": "index",
-                "text": "Window index from 'window list' (instead of --title)",
-                "default": ""
-              },
-              {
-                "name": "enabled",
-                "text": "true to maximize, false to restore",
-                "default": "true",
-                "arg": true,
-                "options": [
-                  "true",
-                  "false"
-                ]
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first",
-                "default": "auto",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "raise",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" window raise values(app, title, index, mode)"
-          ],
-          "help": {
-            "text": "Raise a window and bring its app to the front (always foreground)",
-            "variables": [
-              {
-                "name": "app",
-                "text": "App whose window to use: exe name, window title or pid (default: the foreground app)",
-                "default": ""
-              },
-              {
-                "name": "title",
-                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
-                "default": ""
-              },
-              {
-                "name": "index",
-                "text": "Window index from 'window list' (instead of --title)",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default) or foreground; background is refused (raising is foreground by nature)",
-                "default": "auto",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              }
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "computer:win:clipboard",
-      "commands": [
-        {
-          "name": "copy",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" clipboard-copy values(text, app, mode)"
-          ],
-          "help": {
-            "text": "Copy to the clipboard: with --text, write it directly; without, copy the app's current selection (background by default) and return it",
-            "variables": [
-              {
-                "name": "text",
-                "text": "Text to put on the clipboard; omit to copy the current selection (ctrl+c)",
-                "default": ""
-              },
-              {
-                "name": "app",
-                "text": "App whose selection to copy (default: the foreground app)",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input",
-                "default": "auto",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "paste",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" clipboard-paste values(text, app, mode)"
-          ],
-          "help": {
-            "text": "Paste the clipboard into the focused element of an app (background by default); with --text, write it to the clipboard first",
-            "variables": [
-              {
-                "name": "text",
-                "text": "Text to put on the clipboard before pasting; omit to paste the current clipboard contents",
-                "default": ""
-              },
-              {
-                "name": "app",
-                "text": "App to paste into (default: the foreground app)",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input",
-                "default": "auto",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "read",
-          "execute": [
-            "\"${packageDir}/aux4-computer-windows\" clipboard-read"
-          ],
-          "help": {
-            "text": "Read the current clipboard text (no side effects)"
           }
         }
       ]

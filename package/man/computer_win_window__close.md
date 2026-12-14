@@ -1,6 +1,6 @@
 #### Description
 
-Closes a window (WM_CLOSE) without activating it, and reports whether it `closed`. If the app asks to save changes, the dialog is returned as `dialog` with a `note`: answer it with `dialog --app <name> --press <button>`. The window is picked by `--title` (exact, then contained, case-insensitive), `--index` (from `window list`) or the app's main window. It returns the window `before` and `after`.
+Closes a window (WM_CLOSE) without activating it, and reports whether it `closed`. If the app asks to save changes, the dialog is returned as `dialog read` with a `note`: answer it with `dialog click --app <name> --button <button>`. The window is picked by `--title` (exact, then contained, case-insensitive), `--index` (from `window list`) or the app's main window. It returns the window `before` and `after`.
 
 #### Usage
 
@@ -20,5 +20,5 @@ aux4 computer win window close --app notepad
 ```
 
 ```json
-{"action":"close","app":"notepad","closed":false,"dialog":{"buttons":[{"title":"Save"},{"title":"Don't Save"},{"title":"Cancel"}],"kind":"alert","title":"Notepad"},"method":"WM_CLOSE","mode":"background","note":"notepad asked before closing: answer it with 'aux4 computer win dialog --app notepad --press <button>'"}
+{"action":"close","app":"notepad","closed":false,"dialog":{"buttons":[{"title":"Save"},{"title":"Don't Save"},{"title":"Cancel"}],"kind":"alert","title":"Notepad"},"method":"WM_CLOSE","mode":"background","note":"notepad asked before closing: answer it with 'aux4 computer win dialog click --app notepad --button <button>'"}
 ```

@@ -7,25 +7,25 @@ Runs the package as downloaded from the hub (not the build in this checkout).
 ```
 
 ```afterAll
-aux4 computer win quit notepad --force true > /dev/null 2>&1; aux4 computer win quit Calculator --force true > /dev/null 2>&1; true
+aux4 computer win app quit notepad --force true > /dev/null 2>&1; aux4 computer win app quit Calculator --force true > /dev/null 2>&1; true
 ```
 
 ## provider info
 
-### should be the win provider of contract 1
+### should be the win provider of contract 2
 
 ```execute
-aux4 computer win info | jq -c '{provider, contract, platform}'
+aux4 computer win provider info | jq -c '{provider, contract, platform}'
 ```
 
 ```expect:regex
-\{"provider":"win","contract":1,"platform":"windows/(amd64|arm64)"\}
+\{"provider":"win","contract":2,"platform":"windows/(amd64|arm64)"\}
 ```
 
 ### should report the published version
 
 ```execute
-aux4 computer win info | jq -r .version
+aux4 computer win provider info | jq -r .version
 ```
 
 ```expect:regex
@@ -35,7 +35,7 @@ aux4 computer win info | jq -r .version
 ### should be accepted by aux4/computer
 
 ```execute
-aux4 computer providers | jq -c '.providers[] | select(.provider == "win") | {status, default}'
+aux4 computer provider list | jq -c '.providers[] | select(.provider == "win") | {status, default}'
 ```
 
 ```expect
@@ -47,7 +47,7 @@ aux4 computer providers | jq -c '.providers[] | select(.provider == "win") | {st
 ### should open Notepad without activating it
 
 ```execute
-aux4 computer win open notepad --wait 15s | jq -r .mode
+aux4 computer win app open notepad --wait 15s | jq -r .mode
 ```
 
 ```expect
@@ -57,7 +57,7 @@ background
 ### should type in the background
 
 ```execute
-aux4 computer win type "installed from the hub" --app notepad | jq -r .mode
+aux4 computer win keyboard type "installed from the hub" --app notepad | jq -r .mode
 ```
 
 ```expect
@@ -83,7 +83,7 @@ true
 ```
 
 ```execute
-aux4 computer open calc --wait 20s > /dev/null && aux4 computer wait --app Calculator --timeout 20s | jq -r .source
+aux4 computer app open calc --wait 20s > /dev/null && aux4 computer wait --app Calculator --timeout 20s | jq -r .source
 ```
 
 ```expect
@@ -93,7 +93,7 @@ app
 ### should press clear
 
 ```execute
-REF=$(aux4 computer find "" --role Button --app Calculator | jq -r '[.matches[] | select(.automationId == "clearButton" or .label == "Clear")][0].ref') && aux4 computer click --element "$REF" --app Calculator | jq -r .mode
+REF=$(aux4 computer element find "" --role Button --app Calculator | jq -r '[.matches[] | select(.automationId == "clearButton" or .label == "Clear")][0].ref') && aux4 computer element click --element "$REF" --app Calculator | jq -r .mode
 ```
 
 ```expect
@@ -103,7 +103,7 @@ background
 ### should press 2
 
 ```execute
-REF=$(aux4 computer find "" --role Button --app Calculator | jq -r '[.matches[] | select(.automationId == "num2Button" or .label == "2" or .label == "Two")][0].ref') && aux4 computer click --element "$REF" --app Calculator | jq -r .mode
+REF=$(aux4 computer element find "" --role Button --app Calculator | jq -r '[.matches[] | select(.automationId == "num2Button" or .label == "2" or .label == "Two")][0].ref') && aux4 computer element click --element "$REF" --app Calculator | jq -r .mode
 ```
 
 ```expect
@@ -113,7 +113,7 @@ background
 ### should press 5
 
 ```execute
-REF=$(aux4 computer find "" --role Button --app Calculator | jq -r '[.matches[] | select(.automationId == "num5Button" or .label == "5" or .label == "Five")][0].ref') && aux4 computer click --element "$REF" --app Calculator | jq -r .mode
+REF=$(aux4 computer element find "" --role Button --app Calculator | jq -r '[.matches[] | select(.automationId == "num5Button" or .label == "5" or .label == "Five")][0].ref') && aux4 computer element click --element "$REF" --app Calculator | jq -r .mode
 ```
 
 ```expect
@@ -123,7 +123,7 @@ background
 ### should press 6
 
 ```execute
-REF=$(aux4 computer find "" --role Button --app Calculator | jq -r '[.matches[] | select(.automationId == "num6Button" or .label == "6" or .label == "Six")][0].ref') && aux4 computer click --element "$REF" --app Calculator | jq -r .mode
+REF=$(aux4 computer element find "" --role Button --app Calculator | jq -r '[.matches[] | select(.automationId == "num6Button" or .label == "6" or .label == "Six")][0].ref') && aux4 computer element click --element "$REF" --app Calculator | jq -r .mode
 ```
 
 ```expect
@@ -133,7 +133,7 @@ background
 ### should press multiply
 
 ```execute
-REF=$(aux4 computer find "" --role Button --app Calculator | jq -r '[.matches[] | select(.automationId == "multiplyButton" or .label == "Multiply" or .label == "Multiply by")][0].ref') && aux4 computer click --element "$REF" --app Calculator | jq -r .mode
+REF=$(aux4 computer element find "" --role Button --app Calculator | jq -r '[.matches[] | select(.automationId == "multiplyButton" or .label == "Multiply" or .label == "Multiply by")][0].ref') && aux4 computer element click --element "$REF" --app Calculator | jq -r .mode
 ```
 
 ```expect
@@ -143,7 +143,7 @@ background
 ### should press 7
 
 ```execute
-REF=$(aux4 computer find "" --role Button --app Calculator | jq -r '[.matches[] | select(.automationId == "num7Button" or .label == "7" or .label == "Seven")][0].ref') && aux4 computer click --element "$REF" --app Calculator | jq -r .mode
+REF=$(aux4 computer element find "" --role Button --app Calculator | jq -r '[.matches[] | select(.automationId == "num7Button" or .label == "7" or .label == "Seven")][0].ref') && aux4 computer element click --element "$REF" --app Calculator | jq -r .mode
 ```
 
 ```expect
@@ -153,7 +153,7 @@ background
 ### should press equals
 
 ```execute
-REF=$(aux4 computer find "" --role Button --app Calculator | jq -r '[.matches[] | select(.automationId == "equalButton" or .label == "Equals")][0].ref') && aux4 computer click --element "$REF" --app Calculator | jq -r .mode
+REF=$(aux4 computer element find "" --role Button --app Calculator | jq -r '[.matches[] | select(.automationId == "equalButton" or .label == "Equals")][0].ref') && aux4 computer element click --element "$REF" --app Calculator | jq -r .mode
 ```
 
 ```expect

@@ -377,3 +377,56 @@ pub fn capture_window(h: HWND) -> Result<(Image, &'static str), String> {
         }
     }
 }
+
+// Select in client pixels on the requested monitor. The snapshot predates the overlay.
+pub fn select_region(frame: RECT) -> Option<RECT> {
+    use windows::core::w;
+    use windows::Win32::Foundation::COLORREF;
+    use windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture};
+    unsafe {
+        let width = frame.right - frame.left;
+        let height = frame.bottom - frame.top;
+        let hwnd = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
+            w!("STATIC"), w!("Select area"), WS_POPUP | WINDOW_STYLE(0x104), // SS_NOTIFY | SS_BLACKRECT
+            frame.left, frame.top, width, height, None, None, None, None).ok()?;
+        if SetLayeredWindowAttributes(hwnd, COLORREF(0), 80, LWA_ALPHA).is_err() {
+            let _ = DestroyWindow(hwnd);
+            return None;
+        }
+        let _ = ShowWindow(hwnd, SW_SHOW);
+        let _ = SetForegroundWindow(hwnd);
+        let dc = GetDC(Some(hwnd));
+        let mut start: Option<POINT> = None;
+        let mut outline: Option<RECT> = None;
+        let mut result = None;
+        let mut msg = MSG::default();
+        while GetMessageW(&mut msg, None, 0, 0).0 > 0 {
+            let x = (msg.pt.x - frame.left).clamp(0, width);
+            let y = (msg.pt.y - frame.top).clamp(0, height);
+            match msg.message {
+                WM_KEYDOWN if msg.wParam.0 == 27 => break,
+                WM_RBUTTONDOWN | WM_CLOSE => break,
+                WM_LBUTTONDOWN => {
+                    SetCapture(hwnd);
+                    start = Some(POINT { x, y });
+                }
+                WM_MOUSEMOVE | WM_LBUTTONUP if start.is_some() => {
+                    let p = start.unwrap();
+                    let r = RECT { left: p.x.min(x), top: p.y.min(y), right: p.x.max(x), bottom: p.y.max(y) };
+                    if msg.message == WM_LBUTTONUP {
+                        result = Some(r);
+                        break;
+                    }
+                    if let Some(old) = outline { let _ = DrawFocusRect(dc, &old); }
+                    let _ = DrawFocusRect(dc, &r);
+                    outline = Some(r);
+                }
+                _ => { DispatchMessageW(&msg); }
+            }
+        }
+        let _ = ReleaseCapture();
+        ReleaseDC(Some(hwnd), dc);
+        let _ = DestroyWindow(hwnd);
+        result
+    }
+}

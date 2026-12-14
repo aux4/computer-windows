@@ -79,6 +79,9 @@ fn main() {
     }
 
     validate(&command, &args);
+    if command == "screenshot" && dry_run() && is_action_invocation(&command, &args) {
+        print_json(json!({"dryRun": true, "clipboard": true}));
+    }
 
     // OCR of an existing image needs no desktop at all.
     let needs_desktop = !(command == "ocr" && !arg(&args, 1).is_empty()) && command != "permissions";
@@ -133,6 +136,9 @@ fn cmd_info(args: &[String]) -> ! {
             "ocr": true,
             "annotate": true,
             "screenshotCoveredWindow": true,
+            "screenshotRegion": true,
+            "screenshotClipboard": true,
+            "scrollDirection": true,
             "menus": true,
             "dialogs": true,
             "clipboardText": true,
@@ -151,10 +157,35 @@ fn cmd_info(args: &[String]) -> ! {
 // ---------------------------------------------------------------------------------------------
 // argument validation (identical messages to computer-mac where the flag exists there)
 
+fn region_values(raw: &str) -> Option<[i32; 4]> {
+    let n: [i32; 4] = raw.split(',').map(str::parse).collect::<Result<Vec<_>, _>>().ok()?.try_into().ok()?;
+    (n[0] >= 0 && n[1] >= 0 && n[2] > 0 && n[3] > 0).then_some(n)
+}
+
+fn scroll_dy(a: &[String]) -> f64 {
+    let dy = parse_number("dy", &arg(a, 3)).unwrap_or(0.0);
+    let amount = if dy == 0.0 { 200.0 } else { dy.abs() };
+    match arg(a, 6).as_str() {
+        "down" => amount,
+        "up" => -amount,
+        "" if dy == 0.0 && parse_number("dx", &arg(a, 2)).unwrap_or(0.0) == 0.0 => amount,
+        "" => dy,
+        _ => fail("Invalid --direction: use up or down"),
+    }
+}
+
 fn validate(command: &str, a: &[String]) {
     match command {
         "screenshot" => {
-            // output, display, app, maxWidth, annotate, roles, limit
+            let region = arg(a, 7);
+            if !region.is_empty() {
+                if !arg(a, 2).is_empty() || parse_bool("annotate", &arg(a, 4), false) {
+                    fail("--region cannot be combined with --app or --annotate");
+                }
+                if region != "select" && region_values(&region).is_none() {
+                    fail("Invalid --region: use x,y,width,height or select");
+                }
+            }
             let d = arg(a, 1);
             if !d.trim().is_empty() && d.trim().parse::<usize>().is_err() {
                 fail(format!("Invalid display index: {}", d));
@@ -251,7 +282,7 @@ fn validate(command: &str, a: &[String]) {
             parse_number("x", &arg(a, 0));
             parse_number("y", &arg(a, 1));
             parse_number("dx", &arg(a, 2));
-            parse_number("dy", &arg(a, 3));
+            scroll_dy(a);
             parse_mode(&arg(a, 5));
         }
         "type" => {
@@ -514,7 +545,10 @@ pub fn action_base(command: &str, a: &[String]) -> (Map<String, Value>, Option<(
         }
         "scroll" => {
             m.insert("dx".into(), num_arg(&arg(a, 2)));
-            m.insert("dy".into(), num_arg(&arg(a, 3)));
+            m.insert("dy".into(), num(scroll_dy(a)));
+            if arg(a, 4).is_empty() && arg(a, 0).is_empty() && arg(a, 1).is_empty() && parse_mode(&arg(a, 5)) != Mode::Background {
+                plan = Some((true, "wheel at pointer".into()));
+            }
             if !arg(a, 0).is_empty() {
                 m.insert("x".into(), num_arg(&arg(a, 0)));
             }

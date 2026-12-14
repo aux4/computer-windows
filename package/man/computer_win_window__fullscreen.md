@@ -2,10 +2,12 @@
 
 Maximizes (`true`, the default) or restores (`false`) a window. Windows has no per-app full screen: a maximized window fills the display's work area. Maximizing may activate the window; the previous foreground window is then put back (`restored`). The window is picked by `--title` (exact, then contained, case-insensitive), `--index` (from `window list`) or the app's main window. It returns the window `before` and `after`.
 
+With `--format interactive`, successful actions on an app include the updated `state` when available. If `stateNote` appears, inspect the app before continuing. Use `--format json` for the original receipt.
+
 #### Usage
 
 ```bash
-aux4 computer win window fullscreen [true|false] --app <name> [--title <t> | --index <n>]
+aux4 computer win window fullscreen [true|false] --app <name> [--title <t> | --index <n>] [--format interactive|json]
 ```
 
 --app        App whose window to use: exe name, window title or pid (default: the foreground app)

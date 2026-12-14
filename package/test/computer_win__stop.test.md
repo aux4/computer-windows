@@ -24,17 +24,17 @@ exists
 ### should refuse input commands while it exists
 
 ```execute
-AUX4_COMPUTER_STATE_DIR=$PWD/state AUX4_COMPUTER_DRY_RUN=1 aux4 computer win click --x 1 --y 1 2>&1 | jq -c '{stopped, command, says: (.error | test("^Stopped: .*STOP exists.*resume"))}'
+AUX4_COMPUTER_STATE_DIR=$PWD/state AUX4_COMPUTER_DRY_RUN=1 aux4 computer win mouse click --x 1 --y 1 2>&1 | jq -c '{stopped, command, says: (.error | test("^Stopped: .*STOP exists.*resume"))}'
 ```
 
 ```expect
-{"stopped":true,"command":"click","says":true}
+{"stopped":true,"command":"mouse click","says":true}
 ```
 
 ### should exit with code 1 when refused
 
 ```execute
-AUX4_COMPUTER_STATE_DIR=$PWD/state aux4 computer win type hi 2>/dev/null; echo "exit=$?"
+AUX4_COMPUTER_STATE_DIR=$PWD/state aux4 computer win keyboard type hi 2>/dev/null; echo "exit=$?"
 ```
 
 ```expect
@@ -58,13 +58,13 @@ AUX4_COMPUTER_STATE_DIR=$PWD/state aux4 computer win log | jq -c '{stopped, comm
 ```
 
 ```expect
-{"stopped":true,"commands":["stop","click","type","clipboard paste"],"results":["error","ok"],"provider":["win"]}
+{"stopped":true,"commands":["stop","mouse click","keyboard type","clipboard paste"],"results":["error","ok"],"provider":["win"]}
 ```
 
 ### should keep read-only commands working
 
 ```execute
-AUX4_COMPUTER_STATE_DIR=$PWD/state AUX4_COMPUTER_DENY_PERMISSIONS=1 aux4 computer win permissions | jq -c '[.[] | .granted] | unique'
+AUX4_COMPUTER_STATE_DIR=$PWD/state AUX4_COMPUTER_DENY_PERMISSIONS=1 aux4 computer win provider permissions | jq -c '[.[] | .granted] | unique'
 ```
 
 ```expect
@@ -76,7 +76,7 @@ AUX4_COMPUTER_STATE_DIR=$PWD/state AUX4_COMPUTER_DENY_PERMISSIONS=1 aux4 compute
 ### should refuse input with AUX4_COMPUTER_STOP=1
 
 ```execute
-AUX4_COMPUTER_STATE_DIR=$PWD/state2 AUX4_COMPUTER_STOP=1 AUX4_COMPUTER_DRY_RUN=1 aux4 computer win shortcut ctrl+c --app notepad 2>&1 | jq -c '{stopped, says: (.error | test("AUX4_COMPUTER_STOP=1 is set"))}'
+AUX4_COMPUTER_STATE_DIR=$PWD/state2 AUX4_COMPUTER_STOP=1 AUX4_COMPUTER_DRY_RUN=1 aux4 computer win keyboard shortcut ctrl+c --app notepad 2>&1 | jq -c '{stopped, says: (.error | test("AUX4_COMPUTER_STOP=1 is set"))}'
 ```
 
 ```expect

@@ -247,7 +247,7 @@ pub fn quit(a: &[String]) -> ! {
                     out["terminated"] = json!(false);
                     out["dialog"] = d.json;
                     out["waited"] = num(start.elapsed().as_secs_f64());
-                    out["note"] = json!(format!("{} asked before quitting: answer it with 'aux4 computer win dialog --app {} --press <button>', then quit again", app.name, app.name));
+                    out["note"] = json!(format!("{} asked before quitting: answer it with 'aux4 computer win dialog click --app {} --button <button>', then quit again", app.name, app.name));
                     print_json(out);
                 }
             }
@@ -396,7 +396,7 @@ pub fn window(a: &[String]) -> ! {
                     if let Some(d) = find_dialog(&app2) {
                         m.insert("closed".into(), json!(false));
                         m.insert("dialog".into(), d.json);
-                        m.insert("note".into(), json!(format!("{} asked before closing: answer it with 'aux4 computer win dialog --app {} --press <button>'", app_name, app_name)));
+                        m.insert("note".into(), json!(format!("{} asked before closing: answer it with 'aux4 computer win dialog click --app {} --button <button>'", app_name, app_name)));
                         break;
                     }
                 }

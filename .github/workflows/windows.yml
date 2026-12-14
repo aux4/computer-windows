@@ -2,7 +2,7 @@ name: Windows build, test and live UI test
 
 # Builds the Rust binaries on Windows (MSVC) and runs, on windows-latest (Server, amd64) and
 # windows-11-arm (Windows 11, arm64): the unit tests, the package's .test.md files, the
-# aux4/computer conformance suite and the live UI suite (package/test-live: Calculator and Notepad
+# aux4/computer provider conformance suite and the live UI suite (package/test-live: Calculator and Notepad
 # driven in the background). Hosted Windows runners have an interactive, elevated desktop session
 # where UI Automation, SendInput, screen capture and OCR work.
 # Called by ci.yml on branches and by publish.yml before publishing.
@@ -89,7 +89,7 @@ jobs:
       - name: Info
         shell: bash
         working-directory: package
-        run: aux4 computer win info | jq -c '{provider, contract, platform, version, permissions}'
+        run: aux4 computer win provider info | jq -c '{provider, contract, platform, version, permissions}'
 
       - name: Package tests
         shell: bash
@@ -99,7 +99,7 @@ jobs:
       - name: Conformance (aux4/computer)
         shell: bash
         working-directory: package
-        run: aux4 computer conformance --provider win
+        run: aux4 computer provider conformance --provider win
 
   test-live:
     needs: [build]
@@ -142,7 +142,7 @@ jobs:
       - name: Permissions
         shell: bash
         working-directory: package
-        run: aux4 computer win permissions | tee "$RUNNER_TEMP/permissions.json" && jq -e '.desktop.granted' "$RUNNER_TEMP/permissions.json"
+        run: aux4 computer win provider permissions | tee "$RUNNER_TEMP/permissions.json" && jq -e '.desktop.granted' "$RUNNER_TEMP/permissions.json"
 
       - name: Live UI tests
         shell: bash
@@ -153,7 +153,7 @@ jobs:
         if: always()
         shell: bash
         working-directory: package
-        run: mkdir -p "$RUNNER_TEMP/live" && aux4 computer win screenshot --output "$RUNNER_TEMP/live/screen-final.png" || true
+        run: mkdir -p "$RUNNER_TEMP/live" && aux4 computer win screen capture --output "$RUNNER_TEMP/live/screen-final.png" || true
 
       - name: Upload artifacts
         if: always()

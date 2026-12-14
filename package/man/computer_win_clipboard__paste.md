@@ -2,10 +2,12 @@
 
 Pastes the clipboard into the app's focused text field: in the background with the field's own paste (`WM_PASTE`) or by inserting the text, falling back to a real ctrl+v. With `--text`, that text is put on the clipboard first.
 
+With `--format interactive`, successful actions on an app include the updated `state` when available. If `stateNote` appears, inspect the app before continuing. Use `--format json` for the original receipt.
+
 #### Usage
 
 ```bash
-aux4 computer win clipboard paste [--text <text>] [--app <name>]
+aux4 computer win clipboard paste [--text <text>] [--app <name>] [--format interactive|json]
 ```
 
 --text       Text to put on the clipboard before pasting; omit to paste the current clipboard contents

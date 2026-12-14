@@ -1,6 +1,6 @@
 #### Description
 
-Blocks until text or an element appears — checking the app's UI Automation tree first, then its window's pixels with OCR when the tree has no match — or, with `--app` alone, until the app has an on-screen window. `--gone true` waits until it's no longer there. It returns as soon as the condition holds with how long it `waited`, the `source` that saw it (`ax`, `ocr` or `app`) and the same `matches` as `find`/`ocr`. Text matching ignores case, whitespace and commas.
+Blocks until text or an element appears — checking the app's UI Automation tree first, then its window's pixels with OCR when the tree has no match — or, with `--app` alone, until the app has an on-screen window. `--gone true` waits until it's no longer there. It returns as soon as the condition holds with how long it `waited`, the `source` that saw it (`ax`, `screen ocr` or `app`) and the same `matches` as `element find`/`screen ocr`. Text matching ignores case, whitespace and commas.
 
 On timeout it exits 1 with a JSON error naming the condition and `lastSeen` (the first texts from UI Automation and OCR, and whether the app was running). It always stops at `--timeout` and never moves the cursor or activates anything.
 

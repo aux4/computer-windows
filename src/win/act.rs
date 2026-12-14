@@ -233,7 +233,13 @@ pub fn drag(a: &[String]) -> ! {
 pub fn scroll(a: &[String]) -> ! {
     let (base, up, mode, name) = base_and_mode("scroll", a);
     let dx = parse_number("dx", &arg(a, 2)).unwrap_or(0.0);
-    let dy = parse_number("dy", &arg(a, 3)).unwrap_or(0.0);
+    let dy = crate::scroll_dy(a);
+    if matches!(up, Some((true, _))) {
+        run_action(&name, mode, base, plan_of(up, Box::new(|| unreachable!())), &fg_for(None), Box::new(move || {
+            input::wheel(dx, dy)?;
+            Ok(Map::new())
+        }))
+    }
     let app = opt_app(&arg(a, 4));
     let has_xy = !arg(a, 0).is_empty() && !arg(a, 1).is_empty();
     let (x, y) = (parse_number("x", &arg(a, 0)).unwrap_or(0.0), parse_number("y", &arg(a, 1)).unwrap_or(0.0));

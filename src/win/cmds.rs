@@ -44,6 +44,7 @@ pub fn exec(command: &str, a: &[String]) -> ! {
         "quit" => super::appwin::quit(a),
         "hide" => super::appwin::hide(a, true),
         "unhide" => super::appwin::hide(a, false),
+        "window" if arg(a, 0) == "list" && arg(a, 1).is_empty() => cmd_windows(),
         "window" => super::appwin::window(a),
         "menu" => super::appwin::menu(a),
         "dialog" => super::appwin::dialog(a),
@@ -370,8 +371,30 @@ fn cmd_screenshot(a: &[String]) -> ! {
     let annotate = parse_bool("annotate", &arg(a, 4), false);
     let roles_all = arg(a, 5).to_lowercase() == "all";
     let limit: usize = arg(a, 6).trim().parse().unwrap_or(150);
-    watchdog(30.0, json!({"error": "Screen capture did not respond within 30s", "phase": "capture"}));
-    let (app, shot, extra) = capture_target(&app_arg, &display, Mode::Auto);
+    let selection = arg(a, 7);
+    let clipboard = parse_bool("clipboard", &arg(a, 8), false);
+    let timeout = if selection == "select" { 120 } else { 30 };
+    watchdog(timeout as f64, json!({"error": format!("Screen capture did not respond within {}s", timeout), "phase": "capture"}));
+    let (app, mut shot, extra) = capture_target(&app_arg, &display, Mode::Auto);
+    if !selection.is_empty() {
+        let frame = shot.frame;
+        let r = if selection == "select" {
+            capture::select_region(frame).unwrap_or_else(|| fail("Screen selection cancelled or failed"))
+        } else {
+            let [x, y, w, h] = crate::region_values(&selection).unwrap();
+            let scale = rect_scale(&frame);
+            let px = |v: f64| (v * scale).round() as i32;
+            RECT { left: px(x as f64), top: px(y as f64),
+                   right: px(x as f64 + w as f64), bottom: px(y as f64 + h as f64) }
+        };
+        if r.left < 0 || r.top < 0 || r.right > frame.right - frame.left || r.bottom > frame.bottom - frame.top
+            || r.right <= r.left || r.bottom <= r.top {
+            fail("--region is outside the display");
+        }
+        shot.img = shot.img.crop(r.left, r.top, r.right - r.left, r.bottom - r.top);
+        shot.frame = RECT { left: frame.left + r.left, top: frame.top + r.top,
+                            right: frame.left + r.right, bottom: frame.top + r.bottom };
+    }
     let logical_w = (shot.frame.right - shot.frame.left) as f64 / rect_scale(&shot.frame);
     let mut img = shot.img.clone();
     if img.width > max_width {
@@ -399,11 +422,15 @@ fn cmd_screenshot(a: &[String]) -> ! {
             out.insert("app".into(), json!(target.name));
         }
     }
-    let path = if output.is_empty() { temp_png("aux4-computer-windows") } else { output };
-    if let Err(e) = img.save_png(&path) {
-        fail(e);
+    if !clipboard || !output.is_empty() {
+        let path = if output.is_empty() { temp_png("aux4-computer-windows") } else { output };
+        if let Err(e) = img.save_png(&path) { fail(e); }
+        out.insert("path".into(), json!(path));
     }
-    out.insert("path".into(), json!(path));
+    if clipboard {
+        if let Err(e) = super::clip::write_image(&img) { fail(e); }
+        out.insert("clipboard".into(), json!(true));
+    }
     out.insert("width".into(), json!(img.width));
     out.insert("height".into(), json!(img.height));
     out.insert("scale".into(), num(scale));

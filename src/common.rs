@@ -10,7 +10,7 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 pub const PROVIDER: &str = "win";
-pub const CONTRACT: i64 = 1;
+pub const CONTRACT: i64 = 2;
 
 pub fn env(name: &str) -> String {
     std::env::var(name).unwrap_or_default()
@@ -318,7 +318,8 @@ pub fn action_arg_names(command: &str, args: &[String]) -> Option<Vec<&'static s
         "click" => &["x", "y", "button", "count", "element", "app", "mode"],
         "move" => &["x", "y"],
         "drag" => &["x", "y", "toX", "toY"],
-        "scroll" => &["x", "y", "dx", "dy", "app", "mode"],
+        "scroll" => &["x", "y", "dx", "dy", "app", "mode", "direction"],
+        "screenshot" => &["output", "display", "app", "maxWidth", "annotate", "roles", "limit", "region", "clipboard"],
         "type" => &["text", "delay", "app", "mode"],
         "shortcut" => &["keys", "delay", "app", "mode"],
         "clipboard-copy" => &["text", "app", "mode"],
@@ -348,6 +349,7 @@ pub fn is_action_invocation(command: &str, args: &[String]) -> bool {
         return false;
     }
     match command {
+        "screenshot" => parse_bool("clipboard", &arg(args, 8), false),
         "menu" => !arg(args, 1).is_empty(),
         "dialog" => !arg(args, 1).is_empty(),
         "window" => arg(args, 0).to_lowercase() != "list",
@@ -374,11 +376,17 @@ struct ActionCtx {
 static ACTION: Mutex<Option<ActionCtx>> = Mutex::new(None);
 
 pub fn command_display(command: &str, args: &[String]) -> String {
-    let mut c = command.replace('-', " ");
-    if command == "window" {
-        c = format!("window {}", arg(args, 0).to_lowercase());
+    match command {
+        "window" => format!("window {}", arg(args, 0).to_lowercase()),
+        "click" if !arg(args, 4).is_empty() => "element click".into(),
+        "click" | "move" | "drag" | "scroll" => format!("mouse {}", command),
+        "shortcut" | "type" => format!("keyboard {}", command),
+        "open" | "focus" | "hide" | "unhide" | "quit" => format!("app {}", command),
+        "set" | "select" => format!("element {}", command),
+        "menu" | "dialog" => format!("{} click", command),
+        "screenshot" => "screen capture".into(),
+        _ => command.replace('-', " "),
     }
-    c
 }
 
 pub fn action_begin(command: &str, args: &[String]) {

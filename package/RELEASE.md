@@ -1,10 +1,10 @@
-# Release notes
+# 2.0.0
 
-First release of the Windows provider (`win`) for aux4/computer.
+Install version 2 of the core and the platform provider together. The CLI now groups actions by their target.
+Use `app list`, `window list`, `element find`, `mouse click`, `keyboard type`, `menu click` and `dialog click`.
+The former flat names have been removed. The shared `state`, `wait`, `stop`, `resume` and `log` commands remain at the root.
 
-- The full aux4/computer command surface under `aux4 computer win`: `info`, `notes`, `permissions`, `screenshot` (with `--annotate`), `ocr`, `wait`, `read`, `find`, `state`, `click`, `move`, `drag`, `type`, `shortcut`, `scroll`, `cursor`, `screen`, `apps`, `windows`, `open`, `focus`, `quit`, `hide`, `unhide`, `menu`, `select`, `set`, `dialog`, `window list|move|resize|minimize|restore|close|fullscreen|raise`, `clipboard copy|paste|read`, `log`, `stop`, `resume`.
-- Background by default: UI Automation patterns (Invoke, Toggle, SelectionItem, ExpandCollapse, Value, RangeValue, Text, Scroll) and the apps' own control messages, without moving the cursor or changing the foreground window; real input only as a fallback, with the cursor and foreground window put back.
-- Screenshots of covered windows (Windows.Graphics.Capture, PrintWindow fallback) and OCR with Windows.Media.Ocr, in DPI-aware logical pixels.
-- Clear errors for a missing interactive desktop and for elevated apps (UIPI).
-- The shared stop switch and action log in `%LOCALAPPDATA%\aux4-computer`.
-- Native binaries for windows/amd64 and windows/arm64.
+- Capture a display or region with `screen capture` and save it to a file, the clipboard or both.
+- Scroll at the pointer with `mouse scroll` or `mouse scroll up`.
+- Manage local processes by PID with `process`. Use `process suspend` to pause a process.
+- Check compatibility with `provider info`. Providers must speak contract 2.

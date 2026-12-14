@@ -2,10 +2,12 @@
 
 With `--text`, puts that text on the clipboard. Without it, copies the app's current selection — read in the background from the text field (`EM_GETSEL`) or the UI Automation Text pattern, falling back to a real ctrl+c — and returns what was copied.
 
+With `--format interactive`, successful actions on an app include the updated `state` when available. If `stateNote` appears, inspect the app before continuing. Use `--format json` for the original receipt.
+
 #### Usage
 
 ```bash
-aux4 computer win clipboard copy [--text <text>] [--app <name>]
+aux4 computer win clipboard copy [--text <text>] [--app <name>] [--format interactive|json]
 ```
 
 --text       Text to put on the clipboard; omit to copy the current selection (ctrl+c)

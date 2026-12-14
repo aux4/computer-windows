@@ -1,6 +1,6 @@
 #### Description
 
-Clipboard commands (text): `copy`, `paste`, `read`.
+Clipboard commands (text): `copy`, `paste`, `clipboard read`.
 
 #### Usage
 

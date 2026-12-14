@@ -17,5 +17,5 @@ aux4 computer win log --limit 1
 ```
 
 ```json
-{"entries":[{"app":"notepad","args":{"app":"notepad","text":"Hello from aux4"},"command":"type","method":"EM_REPLACESEL","mode":"background","ms":38,"provider":"win","result":"ok","ts":"2026-11-03T10:15:02.114Z"}],"path":"C:\\Users\\sally\\AppData\\Local\\aux4-computer\\actions.jsonl","stopped":false}
+{"entries":[{"app":"notepad","args":{"app":"notepad","text":"Hello from aux4"},"command":"keyboard type","method":"EM_REPLACESEL","mode":"background","ms":38,"provider":"win","result":"ok","ts":"2026-11-03T10:15:02.114Z"}],"path":"C:\\Users\\sally\\AppData\\Local\\aux4-computer\\actions.jsonl","stopped":false}
 ```

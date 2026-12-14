@@ -134,6 +134,6 @@ jobs:
       - name: Run it
         shell: bash
         run: |
-          aux4 computer win info
-          aux4 computer providers
+          aux4 computer win provider info
+          aux4 computer provider list
           mkdir -p "$RUNNER_TEMP/verify" && cp ci/installed.test.md "$RUNNER_TEMP/verify/" && cd "$RUNNER_TEMP/verify" && aux4 test run
