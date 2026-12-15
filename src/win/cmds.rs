@@ -37,6 +37,19 @@ pub fn exec(command: &str, a: &[String]) -> ! {
         "shortcut" => super::act::shortcut(a),
         "clipboard-copy" => super::act::clipboard_copy(a),
         "clipboard-paste" => super::act::clipboard_paste(a),
+        "element-focus" | "element-expand" | "element-collapse" | "element-invoke" => {
+            let app = resolve_app(&arg(a, 0));
+            check_uipi(&app);
+            let n = uia::resolve_ref(&app, &arg(a, 1));
+            let result = match command {
+                "element-focus" => unsafe { n.el.SetFocus() }.map_err(|e| e.to_string()),
+                "element-expand" => uia::expand(&n),
+                "element-collapse" => uia::collapse(&n),
+                _ => uia::invoke(&n),
+            };
+            if let Err(e) = result { fail(e); }
+            print_json(json!({"app":app.name, "element":uia::short_json(&n), "method":command}))
+        }
         "set" => super::act::set(a),
         "select" => super::act::select(a),
         "open" => super::appwin::open(a),
@@ -277,6 +290,15 @@ fn cmd_state(a: &[String]) -> ! {
                 continue;
             }
             let mut j = json!({"ref": n.r#ref, "role": n.role, "label": n.name, "frame": frame_json(&n.rect)});
+            let mut actions = Vec::new();
+            if n.enabled {
+                if unsafe { n.el.CurrentIsKeyboardFocusable() }.is_ok_and(|v| v.as_bool()) { actions.push("focus"); }
+                if n.invoke { actions.push("invoke"); }
+                if n.expand { actions.push(if n.expand_state == 1 { "collapse" } else { "expand" }); }
+                if n.scroll { actions.push("scroll"); }
+                if n.has_value && !n.value_readonly { actions.push("set"); }
+            }
+            j["actions"] = json!(actions);
             let v = uia::display_value(n);
             if !v.is_empty() {
                 j["value"] = json!(v.chars().take(200).collect::<String>());

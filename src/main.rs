@@ -395,6 +395,7 @@ fn validate(command: &str, a: &[String]) {
             }
             parse_mode(&arg(a, 7));
         }
+        "element-focus" | "element-expand" | "element-collapse" | "element-invoke" => { if arg(a, 1).is_empty() { fail("--element is required"); } }
         "set" => {
             // app, element, value, checked, option, mode
             if arg(a, 1).is_empty() {
@@ -494,7 +495,7 @@ pub fn menu_path_parts(path: &str) -> Vec<String> {
 
 fn dry_run_is_platform_free(command: &str, args: &[String]) -> bool {
     match command {
-        "click" | "move" | "drag" | "scroll" | "type" | "shortcut" | "clipboard-paste" | "open" | "focus" | "set" | "select" => true,
+        "click" | "move" | "drag" | "scroll" | "type" | "shortcut" | "clipboard-paste" | "open" | "focus" | "set" | "select" | "element-focus" | "element-expand" | "element-collapse" | "element-invoke" => true,
         "clipboard-copy" => arg(args, 0).is_empty(),
         "menu" | "dialog" => is_action_invocation(command, args),
         "window" => arg(args, 0).to_lowercase() != "list",
@@ -596,7 +597,7 @@ pub fn action_base(command: &str, a: &[String]) -> (Map<String, Value>, Option<(
             m.insert("success".into(), json!(true));
             plan = Some((true, "focusing an app brings it to the front".into()));
         }
-        "set" => {
+        "element-focus" | "element-expand" | "element-collapse" | "element-invoke" | "set" => {
             opt_insert(&mut m, "app", &arg(a, 0));
             m.insert("element".into(), json!({"ref": arg(a, 1)}));
         }

@@ -1,19 +1,17 @@
 #### Description
 
-Click, move, drag, scroll or read the pointer position.
+Click, move, drag, scroll or read the pointer position
+
+The down and up commands send foreground input at the current pointer or specified coordinates. Pair down with up. Held buttons release after 15 seconds by default or when automation stops.
 
 #### Usage
 
 ```bash
-aux4 computer win mouse <click|move|drag|scroll|cursor> [options]
+aux4 computer win mouse <click|move|drag|scroll|cursor|hover|down|up> [options]
 ```
 
 #### Example
 
 ```bash
-aux4 computer win mouse click --x 100 --y 200
-aux4 computer win mouse move --x 100 --y 200
-aux4 computer win mouse drag --x 10 --y 20 --toX 100 --toY 200
-aux4 computer win mouse scroll up
-aux4 computer win mouse cursor
+aux4 computer win mouse --help
 ```

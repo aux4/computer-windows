@@ -26,3 +26,9 @@ aux4 computer win window move --app notepad --x 120 --y 90
 ```json
 {"action":"move","after":{"frame":{"height":480,"width":640,"x":120,"y":90},"index":0,"title":"Untitled - Notepad"},"app":"notepad","before":{"frame":{"height":480,"width":640,"x":312,"y":160},"index":0,"title":"Untitled - Notepad"},"method":"SetWindowPos","mode":"background","requested":{"x":120,"y":90}}
 ```
+
+#### Action feedback
+
+Use `--feedback auto|changes|state|screen|none` to select feedback. Screen saves a temporary PNG. Add `--stable 300ms` to wait for a quiet accessibility view with auto, changes or state.
+
+Use `--expect-text` and/or `--expect-role`, or `--expect-dialog true|false`, with an optional `--timeout 5s`. Check `executed`, `changed`, `verified` and `elapsed` in the receipt. Failed verification exits nonzero after the action. Inspect before retrying.

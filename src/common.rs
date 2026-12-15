@@ -326,6 +326,7 @@ pub fn action_arg_names(command: &str, args: &[String]) -> Option<Vec<&'static s
         "clipboard-paste" => &["text", "app", "mode"],
         "open" => &["app", "mode", "file", "url", "wait", "hidden"],
         "focus" => &["app"],
+        "element-focus" | "element-expand" | "element-collapse" | "element-invoke" => &["app", "element"],
         "set" => &["app", "element", "value", "checked", "option", "mode"],
         "select" => &["app", "all", "text", "occurrence", "start", "length", "element", "mode"],
         "menu" => &["app", "path", "depth", "mode"],

@@ -27,3 +27,18 @@ aux4 computer win wait --app Calculator --text 1792
 ```json
 {"app":"Calculator","matches":[{"automationId":"CalculatorResults","center":{"x":516,"y":290},"enabled":true,"focused":false,"frame":{"height":40,"width":220,"x":406,"y":270},"label":"Display is 1,792","ref":"0.2.1","role":"Text","value":"","windowCenter":{"x":114,"y":67}}],"source":"ax","waited":1.62}
 ```
+
+#### Waiting for a change or a stable view
+
+```bash
+aux4 computer wait --app Editor --change true --stable 500ms --timeout 10s
+aux4 computer wait --app Editor --dialog true
+aux4 computer wait --app Editor --focus true
+aux4 computer wait --app Editor --element 0.3 --enabled true --value Ready
+aux4 computer watch --app Editor --interval 250ms --timeout 30s
+aux4 computer screen watch --region 10,20,400,300 --limit 1 --timeout 5s
+```
+
+The first sample sets the baseline. `--stable` alone can succeed without any change. Add `--change true` to require a transition first. Text, role and disappearance checks still use the provider’s native wait. Run them separately from change checks.
+
+A watch emits one JSON object per change. Events include `element.changed`, `element.added`, `element.removed`, `dialog.opened`, `dialog.closed`, `focused.changed`, `windows.changed` and `screen.changed`. Screen observation compares captured PNGs, returns hashes and removes each temporary image. Use `screen capture` for the actual pixels. A fixed region uses display coordinates and cannot be combined with an app. Sampling can miss brief changes between observations.

@@ -28,3 +28,9 @@ aux4 computer win app open notepad --file notes.txt --wait 10s
 ```json
 {"app":"notepad","file":"C:\\Users\\sally\\notes.txt","mode":"background","opened":"notepad","pid":5288,"waited":0.42,"window":{"frame":{"height":480,"width":640,"x":120,"y":90},"ref":"0","title":"notes.txt - Notepad"}}
 ```
+
+#### Action feedback
+
+Use `--feedback auto|changes|state|screen|none` to select feedback. Screen saves a temporary PNG. Add `--stable 300ms` to wait for a quiet accessibility view with auto, changes or state.
+
+Use `--expect-text` and/or `--expect-role`, or `--expect-dialog true|false`, with an optional `--timeout 5s`. Check `executed`, `changed`, `verified` and `elapsed` in the receipt. Failed verification exits nonzero after the action. Inspect before retrying.

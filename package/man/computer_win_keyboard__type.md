@@ -24,3 +24,9 @@ aux4 computer win keyboard type "Hello from aux4" --app notepad
 ```json
 {"app":"notepad","element":{"label":"Text Editor","ref":"0.0","role":"Edit"},"method":"EM_REPLACESEL","mode":"background","typed":15}
 ```
+
+#### Action feedback
+
+Use `--feedback auto|changes|state|screen|none` to select feedback. Screen saves a temporary PNG. Add `--stable 300ms` to wait for a quiet accessibility view with auto, changes or state.
+
+Use `--expect-text` and/or `--expect-role`, or `--expect-dialog true|false`, with an optional `--timeout 5s`. Check `executed`, `changed`, `verified` and `elapsed` in the receipt. Failed verification exits nonzero after the action. Inspect before retrying.

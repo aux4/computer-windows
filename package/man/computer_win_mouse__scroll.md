@@ -37,3 +37,9 @@ aux4 computer win mouse scroll --app notepad --dy=-400
 ```json
 {"app":"notepad","dx":0,"dy":-400,"horizontal":0,"method":"ScrollPattern","mode":"background","screen":{"x":440,"y":330},"vertical":0}
 ```
+
+#### Action feedback
+
+Use `--feedback auto|changes|state|screen|none` to select feedback. Screen saves a temporary PNG. Add `--stable 300ms` to wait for a quiet accessibility view with auto, changes or state.
+
+Use `--expect-text` and/or `--expect-role`, or `--expect-dialog true|false`, with an optional `--timeout 5s`. Check `executed`, `changed`, `verified` and `elapsed` in the receipt. Failed verification exits nonzero after the action. Inspect before retrying.
